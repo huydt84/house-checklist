@@ -20,3 +20,5 @@ docs/deployment/*-matrix.json
 public/offline-lib/
 .vercel
 .env*
+.playwright-mcp/
+.impeccable/production-archive-fix/
