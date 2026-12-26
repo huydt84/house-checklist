@@ -58,7 +58,7 @@ export default function ConflictResolver({ job }) {
   };
   return (
     <div className="conflict-item">
-      {apartment && <p className="eyebrow">{apartment.name}</p>}
+      {apartment && <p className="muted">{apartment.name}</p>}
       <h3>
         {reordering
           ? t(locale, "reorder")

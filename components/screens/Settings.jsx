@@ -71,7 +71,12 @@ function Preferences() {
   } = useHouse();
   const setScenario = (value) =>
     updateLocation({ scenarioEditor: value.id || "new" });
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(null),
+    [deleting, setDeleting] = useState(false),
+    [confirmName, setConfirmName] = useState(""),
+    [deleteBusy, setDeleteBusy] = useState(false),
+    [deleteError, setDeleteError] = useState(null);
+  const deleteReady = confirmName.trim() === snapshot.collection.name.trim();
   const settings = snapshot.collection.settings;
   return (
     <>
@@ -214,7 +219,7 @@ function Preferences() {
         </section>
         <section className="panel">
           <h2>{t(locale, "section")}</h2>
-          {snapshot.sections
+          {[...snapshot.sections]
             .sort((a, b) => a.order - b.order)
             .map((s) => (
               <Toggle
@@ -235,22 +240,64 @@ function Preferences() {
         {snapshot.role === "owner" && (
           <section className="danger-zone">
             <h2>{t(locale, "deleteCollection")}</h2>
-            <p>{t(locale, "deleteWarning")}</p>
             <Button
               variant="danger"
               disabled={!online}
-              onClick={async () => {
-                if (window.confirm(t(locale, "deleteWarning")))
-                  try {
-                    await direct("collection.delete", snapshot.collection, {});
-                    location.assign("/");
-                  } catch (e) {
-                    setError(errorText(locale, e));
-                  }
+              onClick={() => {
+                setConfirmName("");
+                setDeleteError(null);
+                setDeleting(true);
               }}
             >
               {t(locale, "deleteCollection")}
             </Button>
+            <Dialog
+              open={deleting}
+              onClose={() => setDeleting(false)}
+              title={t(locale, "deleteCollection")}
+              description={t(locale, "deleteWarning")}
+              locale={locale}
+            >
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!deleteReady || deleteBusy) return;
+                  setDeleteBusy(true);
+                  try {
+                    await direct("collection.delete", snapshot.collection, {});
+                    location.assign("/");
+                  } catch (e) {
+                    setDeleteError(errorText(locale, e));
+                    setDeleteBusy(false);
+                  }
+                }}
+              >
+                <p className="confirm-name">{snapshot.collection.name}</p>
+                <Field
+                  label={t(locale, "collectionName")}
+                  value={confirmName}
+                  onChange={setConfirmName}
+                  autoComplete="off"
+                />
+                <ErrorNotice>{deleteError}</ErrorNotice>
+                <div className="form-actions">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setDeleting(false)}
+                  >
+                    {t(locale, "cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="danger"
+                    disabled={!deleteReady || deleteBusy || !online}
+                  >
+                    {t(locale, "deleteCollection")}
+                  </Button>
+                </div>
+              </form>
+            </Dialog>
           </section>
         )}
         <ErrorNotice>{error}</ErrorNotice>
@@ -291,7 +338,7 @@ function ChecklistSettings() {
     <>
       <PageTitle
         title={t(locale, "checklist")}
-        description={`${snapshot.collection.name} · ${t(locale, "sharedWarning")}`}
+        description={t(locale, "sharedWarning")}
       >
         <Button
           disabled={!editable || !online}
@@ -329,7 +376,7 @@ function ChecklistSettings() {
           label={t(locale, "section")}
           value={section}
           onChange={setSection}
-          options={snapshot.sections
+          options={[...snapshot.sections]
             .sort((a, b) => a.order - b.order)
             .map((s) => ({
               value: s.id,
@@ -346,7 +393,7 @@ function ChecklistSettings() {
           disabled={!editable || !online}
           onClick={() => setSectionModal(sectionRecord)}
         >
-          {t(locale, "edit")} · {t(locale, "section")}
+          {t(locale, "editSection")}
         </Button>
         <Button
           variant="secondary"
@@ -361,7 +408,7 @@ function ChecklistSettings() {
           }
         >
           <Plus />
-          {t(locale, "section")}
+          {t(locale, "addSection")}
         </Button>
       </div>
       <div className="criteria-admin">
@@ -439,13 +486,13 @@ function ChecklistSettings() {
                 {LOCALES.map((lang) => (
                   <div className="translation-fields" key={lang}>
                     <Field
-                      label={`${t(locale, "label")} · ${localeNames[lang]}`}
+                      label={`${t(locale, "label")} (${localeNames[lang]})`}
                       required={lang === v.sourceLocale}
                       value={v.labels?.[lang]}
                       onChange={(x) => u("labels", { ...v.labels, [lang]: x })}
                     />
                     <Field
-                      label={`${t(locale, "guidance")} · ${localeNames[lang]}`}
+                      label={`${t(locale, "guidance")} (${localeNames[lang]})`}
                       type="textarea"
                       value={v.guidance?.[lang]}
                       onChange={(x) =>
@@ -597,7 +644,7 @@ function ChecklistSettings() {
                 {LOCALES.map((lang) => (
                   <Field
                     key={lang}
-                    label={`${t(locale, "label")} · ${localeNames[lang]}`}
+                    label={`${t(locale, "label")} (${localeNames[lang]})`}
                     value={v.labels[lang]}
                     onChange={(x) => u("labels", { ...v.labels, [lang]: x })}
                   />

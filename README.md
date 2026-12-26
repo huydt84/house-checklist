@@ -4,6 +4,31 @@ A private rental-search workspace for shortlists, in-person viewing notes, share
 
 Live application: [House Checklist](https://house-checklist-three.vercel.app/). Google sign-in, the dedicated Neon database, and private Blob storage are connected. See [deployment status](docs/deployment/status.md) for live checks and the separate Gmail permission state.
 
+## Initial fees
+
+The Costs tab itemizes move-in cash from checklist amounts and selected custom
+costs. Rent and management default to one advance month; an editable prepaid
+amount handles other periods without requiring dates. Missing brokerage,
+guarantor, and insurance amounts use editable assumptions of 110% of rent,
+50% of rent plus management, and ¥20,000 for two years. Entered zero and Not
+applicable suppress these assumptions. Estimates never overwrite checklist answers.
+
+The estimate switch controls both assumptions and amounts marked as estimated.
+Known and estimated subtotals stay separate, and unresolved selected charges
+keep totals partial. Refundable deposits count toward initial cash; employer-paid
+costs do not. Cleaning, support packages, and surcharges require explicit inclusion.
+
+Custom costs are references until **Include in initial fee** is selected. This
+counts one installment and sets its payment phase to upfront. Linking a custom
+cost to a checklist fee replaces that row. Formula costs can specify a minimum.
+Payment and adjustment records remain references. Monthly housing stays rent
+plus management, and the 24-month estimate remains manually entered.
+
+The same totals and estimate labels appear in Costs, comparison, PDF, and Excel.
+Research cases from multiple SUUMO and HOMES listings are recorded in
+`tests/fixtures/initial-fee-listings.json`, including discrepancies in Sorai's
+handling of cleaning timing and monthly insurance.
+
 ## Excel exports
 
 On Compare, select two to four apartments and click **Export Excel**. The `.xlsx`
@@ -21,9 +46,10 @@ works offline. The file is generated on the device.
 
 Use **Export PDF** in a property header or on Compare. Property reports include
 filled details, recorded checklist answers/evidence, costs, journeys, questions,
-and a file list. Unknown fields, unanswered items, and empty sections are omitted;
+and a file list. Unknown checklist fields, unanswered items, and empty sections are omitted;
 explicit No, zero, and Not applicable are retained. Attachments are listed without
-embedding their contents.
+embedding their contents. The initial-fee breakdown keeps missing and excluded
+charges visible so a partial total cannot appear complete.
 
 Comparison reports include every selected property (up to four), the current
 checklist filters, and cost/journey summaries. The mobile pair selector does not

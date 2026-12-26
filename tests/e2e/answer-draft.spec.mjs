@@ -75,7 +75,7 @@ test("not applicable changes only through the checkbox across screen sizes", asy
   for (const width of [320, 390, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await input.fill("1986");
-    await row.click({ position: { x: 8, y: 22 } });
+    await row.click({ position: { x: 8, y: 2 } });
     await expect(checkbox).not.toBeChecked();
     await expect(input).toHaveValue("1986");
     await row.locator("span").click();
@@ -83,7 +83,7 @@ test("not applicable changes only through the checkbox across screen sizes", asy
     await expect(input).toHaveValue("1986");
     await checkbox.click();
     await expect(checkbox).toBeChecked();
-    await row.click({ position: { x: 8, y: 22 } });
+    await row.click({ position: { x: 8, y: 2 } });
     await row.locator("span").click();
     await expect(checkbox).toBeChecked();
     await checkbox.focus();

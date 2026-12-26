@@ -2,11 +2,15 @@
 import { useRef, useState } from "react";
 import { Archive, ArrowCounterClockwise } from "@phosphor-icons/react";
 import { useHouse } from "./context";
-import { Button, Chip, Dialog, ErrorNotice, SelectField } from "./ui";
+import { Button, Chip, Dialog, ErrorNotice, MoreMenu, SelectField } from "./ui";
 import { STATUSES } from "../lib/domain.mjs";
 import { t, errorText } from "../lib/i18n.mjs";
 
-export default function ApartmentStateControls({ apartment, children }) {
+export default function ApartmentStateControls({
+  apartment,
+  menuItems = [],
+  children,
+}) {
   const { locale, editable, save } = useHouse();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -50,25 +54,38 @@ export default function ApartmentStateControls({ apartment, children }) {
         }))}
       />
       {apartment.archived && <Chip>{t(locale, "archived")}</Chip>}
-      {editable && (
+      {editable && apartment.archived && (
         <Button
-          variant={apartment.archived ? "secondary" : "danger"}
+          variant="secondary"
           disabled={saving}
-          onClick={() => {
-            if (apartment.archived) update({ archived: false });
-            else {
-              setError(null);
-              setConfirmArchive(true);
-            }
-          }}
+          onClick={() => update({ archived: false })}
         >
-          {apartment.archived ? (
-            <ArrowCounterClockwise size={18} aria-hidden="true" />
-          ) : (
-            <Archive size={18} aria-hidden="true" />
-          )}
-          {t(locale, apartment.archived ? "restore" : "archive")}
+          <ArrowCounterClockwise size={18} aria-hidden="true" />
+          {t(locale, "restore")}
         </Button>
+      )}
+      {editable && (menuItems.length > 0 || !apartment.archived) && (
+        <MoreMenu
+          label={t(locale, "moreActions")}
+          items={[
+            ...menuItems,
+            ...(apartment.archived
+              ? []
+              : [
+                  {
+                    label: t(locale, "archive"),
+                    icon: <Archive size={18} aria-hidden="true" />,
+                    danger: true,
+                    disabled: saving,
+                    opensDialog: true,
+                    onClick: () => {
+                      setError(null);
+                      setConfirmArchive(true);
+                    },
+                  },
+                ]),
+          ]}
+        />
       )}
       {!confirmArchive && <ErrorNotice>{error}</ErrorNotice>}
       {children}

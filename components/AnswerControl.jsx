@@ -295,7 +295,7 @@ export default function AnswerControl({
                     simplified || criterion.unit === "year"
                       ? textFor(criterion, locale)
                       : criterion.unit
-                        ? `${t(locale, "answer")} · ${unitLabel(criterion.unit, locale)}`
+                        ? `${t(locale, "answer")} (${unitLabel(criterion.unit, locale)})`
                         : t(locale, "answer")
                   }
                   type={criterion.type === "number" ? "number" : "textarea"}
@@ -303,7 +303,10 @@ export default function AnswerControl({
                   onChange={(value) =>
                     change({
                       value,
-                      state: value === "" ? "not_checked" : "answered",
+                      state:
+                        value == null || value === ""
+                          ? "not_checked"
+                          : "answered",
                     })
                   }
                   min={
@@ -375,7 +378,7 @@ export default function AnswerControl({
               ) : (
                 <Field
                   key={f.id}
-                  label={`${textFor(f, locale)}${f.unit && f.unit !== "year" ? " · " + unitLabel(f.unit, locale) : ""}`}
+                  label={`${textFor(f, locale)}${f.unit && f.unit !== "year" ? ` (${unitLabel(f.unit, locale)})` : ""}`}
                   type={f.type === "number" ? "number" : "text"}
                   value={draft.support?.[f.id]}
                   onChange={(v) =>
@@ -390,7 +393,7 @@ export default function AnswerControl({
           {!compact && (
             <>
               {!simplified && (
-                <details className="evidence" open={undefined}>
+                <details className="evidence">
                   <summary>
                     {t(locale, "notes")} & {t(locale, "source")}
                     <CaretDown size={16} />
@@ -647,13 +650,17 @@ export default function AnswerControl({
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              await save(
-                "record.put",
-                null,
-                { kind: "question", text: q, status: "open" },
-                { apartmentId, criterionId: criterion.id },
-              );
-              setQ("");
+              try {
+                await save(
+                  "record.put",
+                  null,
+                  { kind: "question", text: q, status: "open" },
+                  { apartmentId, criterionId: criterion.id },
+                );
+                setQ("");
+              } catch (err) {
+                setError(errorText(locale, err));
+              }
               setQuestion(false);
             }}
           >

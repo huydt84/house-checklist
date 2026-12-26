@@ -1064,6 +1064,134 @@ test("property decisions, viewing and archiving persist independently with valid
   assert.equal(saved.archived, false);
   assert.equal(saved.viewingAt, "2026-10-04T14:00:00+09:00");
 });
+test("initial-fee settings and linked charges persist with validation, permissions and revision checks", async () => {
+  const property = (
+    await edit("apartment.put", null, {
+      name: "Initial fee persistence",
+      expense24: 1200000,
+    })
+  ).record;
+  const settings = {
+    includeEstimates: false,
+    brokeragePercent: 55,
+    guarantorPercent: 80,
+    insuranceAmount: 18000,
+    prepaidHousingAmount: 0,
+    prepaidIsEstimate: false,
+    included: { H13: true, H03: false },
+  };
+  const saved = (
+    await edit(
+      "apartment.put",
+      property,
+      { initialFeeSettings: settings },
+      {},
+      editor,
+    )
+  ).record;
+  const stored = (await snapshot(cid, owner)).apartments.find(
+    (item) => item.id === saved.id,
+  );
+  assert.deepEqual(stored.initialFeeSettings, settings);
+  assert.equal(stored.expense24, 1200000);
+  await assert.rejects(
+    edit("apartment.put", property, { initialFeeSettings: settings }),
+    { code: "CONFLICT" },
+  );
+  await assert.rejects(
+    edit("apartment.put", saved, { initialFeeSettings: settings }, {}, viewer),
+    { code: "FORBIDDEN" },
+  );
+  for (const invalid of [
+    [],
+    { includeEstimates: "false" },
+    { included: [] },
+    { included: { H05: 1 } },
+    { included: { otherProperty: true } },
+    { extra: true },
+  ])
+    await assert.rejects(
+      edit("apartment.put", saved, { initialFeeSettings: invalid }),
+      { code: "INVALID_INITIAL_FEES" },
+    );
+  for (const invalid of [
+    { prepaidHousingAmount: -1 },
+    { insuranceAmount: 1.5 },
+    { brokeragePercent: "110" },
+    { guarantorPercent: 10001 },
+  ])
+    await assert.rejects(
+      edit("apartment.put", saved, { initialFeeSettings: invalid }),
+      { code: "INVALID_AMOUNT" },
+    );
+  const payload = {
+    kind: "cost",
+    name: "Guarantor plan",
+    amountSource: "H07",
+    includeInInitialFee: true,
+    amountIsEstimate: true,
+    phase: "upfront",
+    frequencyUnit: "once",
+    treatment: "expense",
+    formula: {
+      type: "percentage",
+      percent: 50,
+      bases: ["rent", "management"],
+      minimumAmount: 20000,
+    },
+  };
+  const extra = { apartmentId: saved.id };
+  await assert.rejects(edit("record.put", null, payload, extra, viewer), {
+    code: "FORBIDDEN",
+  });
+  for (const key of ["includeInInitialFee", "amountIsEstimate"])
+    await assert.rejects(
+      edit("record.put", null, { ...payload, [key]: "true" }, extra),
+      { code: "INVALID_INITIAL_FEES" },
+    );
+  for (const formula of [
+    { type: "percentage", percent: 50, bases: ["unknown"] },
+    { type: "unsupported" },
+  ])
+    await assert.rejects(
+      edit("record.put", null, { ...payload, formula }, extra),
+      { code: "INVALID_FORMULA" },
+    );
+  await assert.rejects(
+    edit(
+      "record.put",
+      null,
+      { ...payload, formula: { ...payload.formula, minimumAmount: -1 } },
+      extra,
+    ),
+    { code: "INVALID_AMOUNT" },
+  );
+  let charge = (await edit("record.put", null, payload, extra, editor)).record;
+  const record = (await snapshot(cid, owner)).records.find(
+    (item) => item.id === charge.id,
+  );
+  assert.equal(record.includeInInitialFee, true);
+  assert.equal(record.amountIsEstimate, true);
+  assert.equal(record.amountSource, "H07");
+  assert.equal(record.formula.minimumAmount, 20000);
+  await assert.rejects(edit("record.put", null, payload, extra), {
+    code: "CANONICAL_RECORD_EXISTS",
+  });
+  charge = (await edit("record.put", charge, { phase: "move_out" }, extra))
+    .record;
+  assert.equal(charge.includeInInitialFee, false);
+  charge = (
+    await edit(
+      "record.put",
+      charge,
+      { phase: "upfront", includeInInitialFee: true, archived: true },
+      extra,
+    )
+  ).record;
+  charge = (await edit("record.put", charge, { archived: false }, extra))
+    .record;
+  assert.equal(charge.includeInInitialFee, true);
+});
 test("status migration preserves viewing, original decisions and metadata, publishes changes and is idempotent", async () => {
   const db = await pool().connect();
   try {

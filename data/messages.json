@@ -150,9 +150,9 @@
     "vi": "Tên căn hộ"
   },
   "welcome": {
-    "en": "Find the place that fits.",
-    "ja": "暮らしに合う一部屋を。",
-    "vi": "Tìm nơi ở phù hợp."
+    "en": "Compare apartments with a shared checklist",
+    "ja": "共有チェックリストで物件を比較",
+    "vi": "So sánh căn hộ bằng danh sách kiểm tra chung"
   },
   "welcomeText": {
     "en": "Keep your shortlist, viewing notes, and the questions that matter together.",
@@ -180,9 +180,9 @@
     "vi": "Cần cấu hình đăng nhập Google và lưu trữ đám mây. Xem hướng dẫn thiết lập."
   },
   "noCollections": {
-    "en": "Your search starts here.",
-    "ja": "ここから住まい探しを。",
-    "vi": "Bắt đầu tìm nhà tại đây."
+    "en": "No collections yet",
+    "ja": "コレクションはまだありません",
+    "vi": "Chưa có bộ sưu tập"
   },
   "noCollectionsText": {
     "en": "Create your own collection or open an invitation to join someone else's.",
@@ -280,9 +280,9 @@
     "vi": "Tất cả"
   },
   "emptyApartments": {
-    "en": "A shortlist worth looking forward to.",
-    "ja": "気になる一部屋から始めましょう。",
-    "vi": "Bắt đầu với căn hộ bạn quan tâm."
+    "en": "No apartments yet",
+    "ja": "物件はまだありません",
+    "vi": "Chưa có căn hộ"
   },
   "emptyApartmentsText": {
     "en": "Add a name now. Fill in the details when you have them.",
@@ -338,6 +338,46 @@
     "en": "Unavailable",
     "ja": "募集終了",
     "vi": "Hết phòng"
+  },
+  "chooseOverviewFields": {
+    "en": "Choose fields",
+    "ja": "表示項目を選択",
+    "vi": "Chọn trường"
+  },
+  "overviewFieldsHelp": {
+    "en": "Choose and order up to 6 fields for every property's overview in this collection. Hidden fields keep their saved values.",
+    "ja": "このコレクションの全物件の概要に表示する項目を6つまで選び、並べ替えられます。非表示にしても保存済みの値は保持されます。",
+    "vi": "Chọn và sắp xếp tối đa 6 trường cho Tổng quan của mọi căn hộ trong collection này. Ẩn trường không xóa dữ liệu đã lưu."
+  },
+  "selectedFields": {
+    "en": "fields selected",
+    "ja": "項目を選択中",
+    "vi": "trường đã chọn"
+  },
+  "searchOverviewFields": {
+    "en": "Search fields",
+    "ja": "項目を検索",
+    "vi": "Tìm trường"
+  },
+  "overviewFieldsLimit": {
+    "en": "6 fields selected. Remove a field to choose another.",
+    "ja": "6項目を選択中です。別の項目を選ぶには、いずれかを外してください。",
+    "vi": "Đã chọn 6 trường. Bỏ chọn một trường để chọn trường khác."
+  },
+  "overviewFieldsAvailable": {
+    "en": "Select property details or checklist fields below.",
+    "ja": "物件情報またはチェックリストから項目を選択してください。",
+    "vi": "Chọn thông tin căn hộ hoặc trường trong checklist bên dưới."
+  },
+  "overviewFieldsEmpty": {
+    "en": "No overview fields selected for this collection.",
+    "ja": "このコレクションの概要項目は未選択です。",
+    "vi": "Collection này chưa chọn trường hiển thị trong Tổng quan."
+  },
+  "propertyDetails": {
+    "en": "Property details",
+    "ja": "物件情報",
+    "vi": "Thông tin căn hộ"
   },
   "overview": {
     "en": "Overview",
@@ -745,14 +785,19 @@
     "vi": "Bỏ khỏi so sánh"
   },
   "emptyCompare": {
-    "en": "A clearer choice, side by side.",
-    "ja": "並べると、違いが見えてきます。",
-    "vi": "Đặt cạnh nhau để dễ lựa chọn."
+    "en": "Select apartments to compare",
+    "ja": "比較する物件を選択",
+    "vi": "Chọn căn hộ để so sánh"
   },
   "emptyCompareText": {
     "en": "Select at least two apartments from your shortlist.",
     "ja": "一覧から2件以上の物件を選んでください。",
     "vi": "Chọn ít nhất hai căn hộ trong danh sách."
+  },
+  "emptyCompareFilteredText": {
+    "en": "Select at least two apartments with this status, or show all statuses. Your previous selections are kept.",
+    "ja": "この状態の物件を2件以上選ぶか、すべての状態を表示してください。選択済みの物件は保持されます。",
+    "vi": "Chọn ít nhất hai căn hộ có trạng thái này, hoặc hiển thị tất cả trạng thái. Các lựa chọn trước đó vẫn được giữ."
   },
   "comparisonLimit": {
     "en": "Compare up to four apartments at once.",
@@ -805,9 +850,9 @@
     "vi": "Kết quả và bằng chứng"
   },
   "noQuestions": {
-    "en": "Nothing left hanging.",
-    "ja": "未解決の質問はありません。",
-    "vi": "Không có câu hỏi còn bỏ ngỏ."
+    "en": "No questions here",
+    "ja": "質問はありません",
+    "vi": "Không có câu hỏi"
   },
   "noQuestionsText": {
     "en": "Keep agent follow-ups and uncertainties here, linked to an apartment.",
@@ -1150,9 +1195,9 @@
     "vi": "Xóa bộ sưu tập"
   },
   "deleteWarning": {
-    "en": "This removes access for everyone. Type the collection name to confirm.",
-    "ja": "全員のアクセスを削除します。確認のため名前を入力してください。",
-    "vi": "Mọi thành viên sẽ mất quyền truy cập. Nhập tên bộ sưu tập để xác nhận."
+    "en": "This permanently removes the collection for every member. Type its name to confirm.",
+    "ja": "コレクションは全メンバーから完全に削除されます。確認のためコレクション名を入力してください。",
+    "vi": "Bộ sưu tập sẽ bị xóa vĩnh viễn với mọi thành viên. Nhập tên bộ sưu tập để xác nhận."
   },
   "knownCharges": {
     "en": "Known charges",
@@ -1560,9 +1605,9 @@
     "vi": "Ghi đường đến và về riêng. Tần suất thuộc tiêu chí tìm kiếm chung."
   },
   "noScenarios": {
-    "en": "Set up the journeys that matter.",
-    "ja": "必要な移動を設定しましょう。",
-    "vi": "Cấu hình những hành trình quan trọng."
+    "en": "No journeys yet",
+    "ja": "移動はまだ設定されていません",
+    "vi": "Chưa có hành trình"
   },
   "noScenariosText": {
     "en": "Add a workplace, a partner's journey, or another regular destination in preferences.",
@@ -1585,9 +1630,9 @@
     "vi": "JPEG, PNG, WebP hoặc PDF. Tối đa 20 MB mỗi tệp."
   },
   "noFiles": {
-    "en": "Keep the details you will want to revisit.",
-    "ja": "あとで見返したい情報を残しましょう。",
-    "vi": "Lưu những chi tiết muốn xem lại."
+    "en": "No files yet",
+    "ja": "ファイルはまだありません",
+    "vi": "Chưa có tệp"
   },
   "noFilesText": {
     "en": "Attach a floor plan, viewing photo, or document link.",
@@ -1885,9 +1930,9 @@
     "vi": "Ước tính chi phí và ngày"
   },
   "costCalculationHelp": {
-    "en": "Enter your own 24-month expense estimate. It is saved as entered, without automatic calculation. Monthly housing is rent + management fee; optional records below are reference only.",
-    "ja": "24か月の費用見積もりを入力してください。自動計算せず、入力した金額を保存します。月額住居費は家賃＋管理費です。下の任意の記録は参照用です。",
-    "vi": "Tự nhập ước tính chi phí 24 tháng. Số tiền được lưu nguyên trạng, không tự động tính. Tổng nhà ở hàng tháng là tiền thuê + phí quản lý; các bản ghi tùy chọn bên dưới chỉ để tham khảo."
+    "en": "Enter your own 24-month expense estimate. It is saved as entered. Monthly housing is rent + management; the initial-fee breakdown above controls upfront cash.",
+    "ja": "24か月の費用見積もりを入力してください。入力した金額を保存します。月額住居費は家賃＋管理費です。初期費用は上の内訳で設定します。",
+    "vi": "Tự nhập ước tính chi phí 24 tháng. Số tiền được lưu nguyên trạng. Tổng hàng tháng là tiền thuê + quản lý; chi phí ban đầu được chọn ở phần trên."
   },
   "costReduction": {
     "en": "Cost reduction",
@@ -1900,9 +1945,9 @@
     "vi": "Chi phí (tùy chọn)"
   },
   "optionalCostsHelp": {
-    "en": "Reference records only. These are excluded from all automatic totals.",
-    "ja": "参照用の記録です。自動計算の合計には含まれません。",
-    "vi": "Chỉ là bản ghi tham khảo. Không tính vào bất kỳ tổng tự động nào."
+    "en": "Records are reference only unless a charge is explicitly included in the initial fee. Payments and discounts remain reference only.",
+    "ja": "費用を初期費用に含めると選択しない限り参照用です。支払い・割引の記録は参照のみです。",
+    "vi": "Bản ghi chỉ để tham khảo, trừ khoản phí được chọn tính vào chi phí ban đầu. Thanh toán và giảm giá vẫn chỉ để tham khảo."
   },
   "expense24": {
     "en": "24-month expense estimate (JPY)",
@@ -2155,9 +2200,9 @@
     "vi": "Sắp xếp căn hộ"
   },
   "reorderHelp": {
-    "en": "Drag Reorder to change the order. Keyboard: Space to pick up, arrows to move, Space to save, Escape to cancel.",
-    "ja": "「並べ替え」をドラッグして順序を変更できます。キーボード：スペースで選択、矢印で移動、スペースで保存、Escで取消。",
-    "vi": "Kéo nút Sắp xếp để đổi thứ tự. Bàn phím: Space để chọn, phím mũi tên để di chuyển, Space để lưu, Escape để hủy."
+    "en": "Drag to change the order. With a keyboard: Space to pick up, arrows to move, Space to save, Escape to cancel.",
+    "ja": "ドラッグして順序を変更できます。キーボード：スペースで選択、矢印で移動、スペースで保存、Escで取消。",
+    "vi": "Kéo để đổi thứ tự. Bàn phím: Space để chọn, phím mũi tên để di chuyển, Space để lưu, Escape để hủy."
   },
   "reorderPickedUp": {
     "en": "Ready to move",
@@ -2223,5 +2268,256 @@
     "en": "Month and year",
     "ja": "年月",
     "vi": "Tháng và năm"
-  }
+  },
+  "initialFees": {
+    "en": "Initial fee breakdown",
+    "ja": "初期費用の内訳",
+    "vi": "Chi tiết chi phí ban đầu"
+  },
+  "initialFeesHelp": {
+    "en": "Choose the charges paid at move-in. Estimates never change your checklist answers. Save to update totals everywhere.",
+    "ja": "入居時に支払う費用を選択してください。概算はチェックリストの回答を変更しません。保存すると各画面の合計が更新されます。",
+    "vi": "Chọn các khoản trả khi vào ở. Ước tính không thay đổi câu trả lời trong danh sách. Lưu để cập nhật tổng ở mọi nơi."
+  },
+  "includeEstimates": {
+    "en": "Include estimated amounts",
+    "ja": "概算額を含める",
+    "vi": "Bao gồm khoản ước tính"
+  },
+  "initialKnownSubtotal": {
+    "en": "Known subtotal",
+    "ja": "入力済み金額の小計",
+    "vi": "Tổng khoản đã biết"
+  },
+  "initialEstimatedAddition": {
+    "en": "Estimated addition",
+    "ja": "概算額の加算分",
+    "vi": "Phần cộng ước tính"
+  },
+  "initialExcludedEstimateHelp": {
+    "en": "Estimated amounts are shown below but excluded from the total.",
+    "ja": "概算額は下に表示されますが、合計には含まれません。",
+    "vi": "Các khoản ước tính vẫn hiển thị bên dưới nhưng không được tính vào tổng."
+  },
+  "initialPartialEstimate": {
+    "en": "Partial estimate · some charges unresolved",
+    "ja": "一部概算・未確定の費用あり",
+    "vi": "Ước tính chưa đủ · còn khoản chưa rõ"
+  },
+  "initialPartial": {
+    "en": "Partial total · some charges unresolved or excluded estimates",
+    "ja": "一部の合計・未確定または除外した概算あり",
+    "vi": "Tổng chưa đủ · còn khoản chưa rõ hoặc ước tính bị loại"
+  },
+  "initialEstimatedTotal": {
+    "en": "Includes estimated amounts",
+    "ja": "概算額を含む合計",
+    "vi": "Tổng có khoản ước tính"
+  },
+  "initialKnownTotal": {
+    "en": "Total of entered and derived amounts",
+    "ja": "入力額・計算額の合計",
+    "vi": "Tổng số tiền đã nhập và tính từ dữ liệu"
+  },
+  "initialStatus_entered": {
+    "en": "Entered",
+    "ja": "入力額",
+    "vi": "Đã nhập"
+  },
+  "initialStatus_derived": {
+    "en": "Calculated from saved values",
+    "ja": "保存した値から計算",
+    "vi": "Tính từ dữ liệu đã lưu"
+  },
+  "initialStatus_estimated": {
+    "en": "Estimated",
+    "ja": "概算",
+    "vi": "Ước tính"
+  },
+  "initialStatus_missing": {
+    "en": "Missing amount",
+    "ja": "金額未入力",
+    "vi": "Chưa có số tiền"
+  },
+  "initialOneMonth": {
+    "en": "One month paid in advance",
+    "ja": "1か月分の前払い",
+    "vi": "Trả trước một tháng"
+  },
+  "initialPrepaidBasis": {
+    "en": "Entered prepayment replaces rent and management below",
+    "ja": "入力した前払額で下の家賃・管理費を置換",
+    "vi": "Số trả trước thay thế tiền thuê và quản lý bên dưới"
+  },
+  "initialFixedBasis": {
+    "en": "Fixed amount",
+    "ja": "定額",
+    "vi": "Số tiền cố định"
+  },
+  "initialTwoYears": {
+    "en": "Two-year assumption",
+    "ja": "2年間の想定",
+    "vi": "Giả định hai năm"
+  },
+  "initialReason_notSelected": {
+    "en": "Excluded by choice",
+    "ja": "選択により除外",
+    "vi": "Không chọn tính vào tổng"
+  },
+  "initialReason_estimatesExcluded": {
+    "en": "Estimate excluded",
+    "ja": "概算を除外",
+    "vi": "Đã loại khoản ước tính"
+  },
+  "initialReason_employer": {
+    "en": "Employer pays · excluded",
+    "ja": "雇用主負担・除外",
+    "vi": "Công ty trả · không tính"
+  },
+  "initialReason_prepaidCovered": {
+    "en": "Covered by prepaid override",
+    "ja": "入力した前払額に含む",
+    "vi": "Đã nằm trong số trả trước"
+  },
+  "initialReason_duplicate": {
+    "en": "Resolve duplicate charges before including",
+    "ja": "重複を解消してから加算",
+    "vi": "Cần xử lý khoản trùng trước khi tính"
+  },
+  "initialReason_taxUnknown": {
+    "en": "Tax treatment unknown · excluded",
+    "ja": "税込・税別が不明のため除外",
+    "vi": "Chưa rõ thuế · không tính"
+  },
+  "initialBrokerage": {
+    "en": "Brokerage fee",
+    "ja": "仲介手数料",
+    "vi": "Phí môi giới"
+  },
+  "initialGuarantor": {
+    "en": "Initial guarantor fee",
+    "ja": "初回保証料",
+    "vi": "Phí bảo lãnh ban đầu"
+  },
+  "initialInsurance": {
+    "en": "Fire insurance",
+    "ja": "火災保険料",
+    "vi": "Bảo hiểm cháy"
+  },
+  "initialSurcharges": {
+    "en": "Additional surcharges",
+    "ja": "追加料金",
+    "vi": "Phụ phí"
+  },
+  "initialPackages": {
+    "en": "Support and service packages",
+    "ja": "サポート・サービス費",
+    "vi": "Gói hỗ trợ và dịch vụ"
+  },
+  "initialCleaning": {
+    "en": "Cleaning fees",
+    "ja": "清掃費用",
+    "vi": "Phí vệ sinh"
+  },
+  "initialAssumptions": {
+    "en": "Edit estimate assumptions",
+    "ja": "概算の前提を編集",
+    "vi": "Sửa giả định ước tính"
+  },
+  "initialAssumptionsHelp": {
+    "en": "Used only when the checklist amount is missing. These are editable budget assumptions, not confirmed property terms.",
+    "ja": "チェックリストの金額が未入力の場合のみ使用します。変更できる予算の想定であり、物件の確定条件ではありません。",
+    "vi": "Chỉ dùng khi danh sách chưa có số tiền. Đây là giả định ngân sách có thể sửa, chưa phải điều kiện đã xác nhận của căn hộ."
+  },
+  "brokeragePercent": {
+    "en": "Brokerage · % of rent, tax included",
+    "ja": "仲介料・家賃に対する割合 %（税込）",
+    "vi": "Môi giới · % tiền thuê, đã gồm thuế"
+  },
+  "guarantorPercent": {
+    "en": "Guarantor · % of rent + management",
+    "ja": "保証料・家賃＋管理費に対する割合 %",
+    "vi": "Bảo lãnh · % tiền thuê + quản lý"
+  },
+  "insuranceAmount": {
+    "en": "Two-year insurance estimate (JPY)",
+    "ja": "2年間の保険料概算（円）",
+    "vi": "Ước tính bảo hiểm hai năm (JPY)"
+  },
+  "prepaidHousing": {
+    "en": "Prepaid rent and management",
+    "ja": "前払い家賃・管理費",
+    "vi": "Tiền thuê và quản lý trả trước"
+  },
+  "prepaidHousingAmount": {
+    "en": "Prepaid rent + management override (JPY)",
+    "ja": "前払い家賃＋管理費の指定額（円）",
+    "vi": "Số trả trước thay thế tiền thuê + quản lý (JPY)"
+  },
+  "initialPrepaidHelp": {
+    "en": "Leave blank to use one month of rent and management. Enter zero for no prepayment.",
+    "ja": "空欄なら家賃・管理費の1か月分を使用します。前払いなしの場合は0を入力してください。",
+    "vi": "Để trống để dùng một tháng tiền thuê và quản lý. Nhập 0 nếu không trả trước."
+  },
+  "prepaidIsEstimate": {
+    "en": "Prepaid override is estimated",
+    "ja": "指定した前払額は概算",
+    "vi": "Số trả trước là ước tính"
+  },
+  "includeInInitialFee": {
+    "en": "Include in initial fee",
+    "ja": "初期費用に含める",
+    "vi": "Tính vào chi phí ban đầu"
+  },
+  "amountIsEstimate": {
+    "en": "Estimated amount",
+    "ja": "概算額",
+    "vi": "Số tiền ước tính"
+  },
+  "initialCustomHelp": {
+    "en": "When included, count one installment paid at move-in. A linked checklist fee replaces that fee in the breakdown. Saved checklist amounts take precedence for fixed charges.",
+    "ja": "加算時は入居時の1回分を計上します。チェックリストに紐づけた費用はその行を置換します。定額では保存済みの回答を優先します。",
+    "vi": "Khi chọn, tính một lần trả lúc vào ở. Khoản liên kết thay thế mục tương ứng. Với phí cố định, ưu tiên số tiền trong danh sách."
+  },
+  "initialReferenceOnly": {
+    "en": "Reference only",
+    "ja": "参照のみ",
+    "vi": "Chỉ tham khảo"
+  },
+  "initialIncluded": {
+    "en": "Selected for initial fee",
+    "ja": "初期費用として選択済み",
+    "vi": "Đã chọn tính vào chi phí ban đầu"
+  },
+  "initialMinimum": {
+    "en": "Minimum charge (JPY)",
+    "ja": "最低料金（円）",
+    "vi": "Mức phí tối thiểu (JPY)"
+  },
+  "initialOneInstallment": {
+    "en": "One installment at move-in",
+    "ja": "入居時の1回分",
+    "vi": "Một lần trả khi vào ở"
+  },
+  "noArchivedApartments": {
+    "en": "No archived apartments",
+    "ja": "アーカイブした物件はありません",
+    "vi": "Không có căn hộ đã lưu trữ"
+  },
+  "moreActions": {
+    "en": "More actions",
+    "ja": "その他の操作",
+    "vi": "Thao tác khác"
+  },
+  "editSection": {
+    "en": "Edit section",
+    "ja": "セクションを編集",
+    "vi": "Sửa nhóm"
+  },
+  "addSection": {
+    "en": "Add section",
+    "ja": "セクションを追加",
+    "vi": "Thêm nhóm"
+  },
+  "apartment": { "en": "Apartment", "ja": "物件", "vi": "Căn hộ" }
 }

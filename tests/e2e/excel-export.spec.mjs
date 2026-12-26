@@ -164,6 +164,13 @@ test("comparison Excel downloads all selected properties with filters, responsiv
     expect(rows.find(([label]) => label === "24-month expense")[1]).toBe(
       1200000,
     );
+    expect(rows.find(([label]) => label === "Upfront personal cash")[1]).toBe(
+      144500,
+    );
+    expect(rows.find(([label]) => label === "Known subtotal")[1]).toBe(50000);
+    expect(rows.find(([label]) => label === "Estimated addition")[1]).toBe(
+      94500,
+    );
     expect(rows.find(([label]) => label?.startsWith("A02 ·"))[1]).toBe(0);
     expect(rows.some(([label]) => label?.startsWith("H01 ·"))).toBe(false);
     expect(rows.flat()).toContain("Recorded 東京 Tiếng Việt");
@@ -227,6 +234,18 @@ test("first Excel export works offline and includes locally saved edits", async 
     await boundary.offline();
     await page.getByTestId("check-A02").getByRole("spinbutton").fill("29");
     await expect(page.locator(".save-status")).not.toHaveText("Saved");
+    await page.getByRole("tab", { name: "Costs", exact: false }).click();
+    const initialFees = page.locator(".initial-fees");
+    await initialFees
+      .getByRole("checkbox", { name: "Include estimated amounts", exact: true })
+      .uncheck();
+    await initialFees
+      .getByRole("button", { name: "Save changes", exact: true })
+      .click();
+    await expect(initialFees.locator("form")).toHaveAttribute(
+      "data-unsaved",
+      "false",
+    );
     await page
       .locator(".sidebar:visible,.mobile-nav:visible")
       .getByRole("link", { name: "Compare", exact: false })
@@ -234,6 +253,13 @@ test("first Excel export works offline and includes locally saved edits", async 
       .click();
     const rows = await downloadExcel(page, testInfo, "offline-comparison");
     expect(rows.find(([label]) => label?.startsWith("A02 ·"))[1]).toBe(29);
+    expect(rows.find(([label]) => label === "Upfront personal cash")[1]).toBe(
+      50000,
+    );
+    expect(rows.find(([label]) => label === "Estimated addition")[1]).toBe(0);
+    expect(rows.flat()).toContain(
+      "Partial total · some charges unresolved or excluded estimates",
+    );
     expect(rows.flat()).toContain(
       "Includes locally saved changes awaiting synchronization.",
     );
@@ -242,6 +268,8 @@ test("first Excel export works offline and includes locally saved edits", async 
       expect(rows.flat()).toContain("Exported from the offline copy.");
   } finally {
     await boundary.online();
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(page.locator(".save-status")).toHaveText("Saved");
     await cleanup(page, data);
     await boundary.close();
   }

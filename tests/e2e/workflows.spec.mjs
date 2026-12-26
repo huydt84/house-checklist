@@ -111,7 +111,7 @@ test("quick creation, canonical values, cost fixture and responsive comparison w
   await expect(
     page.locator(".cost-summary > div").filter({ hasText: "24-month expense" }),
   ).toContainText("Enter your 24-month estimate below");
-  await expect(page.locator(".cost-summary")).toContainText("270,000");
+  await expect(page.locator(".cost-summary")).toContainText("503,000");
   await nav(page, "Apartments");
   await page
     .getByRole("checkbox", {
@@ -682,12 +682,12 @@ test("D/E checklist entries keep assessments, visible notes and essential facts 
     .getByRole("checkbox", { name: "Available", exact: true })
     .check();
   await fridge
-    .getByRole("spinbutton", { name: "Width · m", exact: true })
+    .getByRole("spinbutton", { name: "Width (m)", exact: true })
     .fill("0.65");
   await expect(page.locator(".save-status")).toHaveText("Saved");
   await page.reload();
   await expect(
-    fridge.getByRole("spinbutton", { name: "Width · m", exact: true }),
+    fridge.getByRole("spinbutton", { name: "Width (m)", exact: true }),
   ).toHaveValue("0.65");
   await expect(
     fridge.getByRole("checkbox", { name: "Available", exact: true }),

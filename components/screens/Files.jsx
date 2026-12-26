@@ -50,6 +50,7 @@ export default function Files({ apartmentId }) {
               multiple
               accept="image/jpeg,image/png,image/webp,application/pdf"
               onChange={async (e) => {
+                setError(null);
                 for (const file of e.target.files)
                   try {
                     await queueFile(

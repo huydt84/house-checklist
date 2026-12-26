@@ -18,9 +18,15 @@ import {
 } from "../ui";
 import { t, money, dateLabel, errorText } from "../../lib/i18n.mjs";
 import { textFor, fieldValue, fieldAnswer } from "../../lib/domain.mjs";
-import { apartmentCosts, resolveAmount } from "../../lib/calculations.mjs";
+import {
+  apartmentCosts,
+  resolveAmount,
+  initialFeeDefinitions,
+  initialFeeKeys,
+} from "../../lib/calculations.mjs";
 import AnswerControl from "../AnswerControl";
-const costKeys = ["H01", "H02", "H03", "H04", "H10", "F05", "F06", "G06"];
+import InitialFees from "../InitialFees";
+const costKeys = initialFeeKeys;
 export function CostSummary({ apartmentId }) {
   const { locale, snapshot } = useHouse(),
     c = apartmentCosts(snapshot, apartmentId);
@@ -57,11 +63,7 @@ export function CostSummary({ apartmentId }) {
                       ? value == null
                         ? "enterExpenseEstimate"
                         : "manualEstimate"
-                      : !c.startDate
-                        ? "enterRentStart"
-                        : c.complete
-                          ? "completeTotal"
-                          : "knownCharges",
+                      : c.initialFees.statusKey,
                 )}
           </small>
         </div>
@@ -90,16 +92,7 @@ export default function Costs({ apartmentId }) {
       value: key,
       label: t(
         locale,
-        {
-          H01: "rent",
-          H02: "management",
-          H03: "deposit",
-          H04: "keyMoney",
-          H10: "lock",
-          F05: "internet",
-          F06: "internetSetup",
-          G06: "bicycleParking",
-        }[key],
+        initialFeeDefinitions.find((item) => item.key === key).name,
       ),
     })),
     ...records
@@ -121,9 +114,16 @@ export default function Costs({ apartmentId }) {
       : name;
   };
   const recordAmount = (record) => {
-    const amount = record.amountSource
-      ? fieldValue(snapshot, apartmentId, record.amountSource)
-      : record.amount;
+    const linkedAnswer =
+      record.amountSource &&
+      fieldAnswer(snapshot, apartmentId, record.amountSource);
+    const amount =
+      linkedAnswer?.state === "not_applicable"
+        ? 0
+        : record.amountSource
+          ? (fieldValue(snapshot, apartmentId, record.amountSource) ??
+            record.amount)
+          : record.amount;
     if (record.kind !== "cost") return amount;
     return (
       resolveAmount(
@@ -155,6 +155,7 @@ export default function Costs({ apartmentId }) {
         })}
       </div>
       <ErrorNotice>{error}</ErrorNotice>
+      <InitialFees apartment={apartment} onEditRecord={setModal} />
       <div className="cost-context">
         <span>
           {c.startDate
@@ -177,7 +178,22 @@ export default function Costs({ apartmentId }) {
           showFieldStatus
           key={apartment.id}
           initial={apartment}
-          onSubmit={(v) => save("apartment.put", apartment, v)}
+          onSubmit={(v) =>
+            save(
+              "apartment.put",
+              apartment,
+              Object.fromEntries(
+                [
+                  "rentStart",
+                  "handoverDate",
+                  "moveOutDate",
+                  "quoteTotal",
+                  "expense24",
+                  "costsReviewed",
+                ].map((key) => [key, v[key]]),
+              ),
+            )
+          }
         >
           {(v, u) => (
             <>
@@ -210,28 +226,10 @@ export default function Costs({ apartmentId }) {
           )}
         </Form>
       </div>
-      {(c.missing.length > 0 ||
-        c.disputed.length > 0 ||
-        c.assumptions.length > 0) && (
-        <div className="calculation-notes">
-          {[
-            [c.missing, "missingCharges"],
-            [c.disputed.map((i) => i.name), "disputedCharges"],
-            [c.assumptions, "assumptions"],
-          ]
-            .filter(([list]) => list.length)
-            .map(([list, label]) => (
-              <div key={label}>
-                <h3>{t(locale, label)}</h3>
-                <p>{list.map((x) => costLabel(x)).join(" · ")}</p>
-              </div>
-            ))}
-        </div>
-      )}
       <h2 className="section-title">{t(locale, "otherHousingCosts")}</h2>
       <div className="canonical-grid">
         {costKeys
-          .filter((key) => !["H01", "H02", "F06"].includes(key))
+          .filter((key) => !["H01", "H02"].includes(key))
           .map((key) => {
             const criterion = snapshot.criteria.find((c) => c.key === key);
             return (
@@ -344,6 +342,19 @@ export default function Costs({ apartmentId }) {
                   ? t(locale, "confirmed")
                   : t(locale, "assumptions")}
               </p>
+              {r.kind === "cost" && (
+                <p>
+                  {t(
+                    locale,
+                    r.includeInInitialFee && r.phase === "upfront"
+                      ? "initialIncluded"
+                      : "initialReferenceOnly",
+                  )}
+                  {r.amountIsEstimate
+                    ? ` · ${t(locale, "amountIsEstimate")}`
+                    : ""}
+                </p>
+              )}
               {r.kind === "adjustment" && (
                 <p>
                   {t(locale, "costId")}:{" "}
@@ -445,6 +456,7 @@ export default function Costs({ apartmentId }) {
               formulaType: modal.formula?.type || "fixed",
               factor: modal.formula?.factor,
               percent: modal.formula?.percent,
+              minimumAmount: modal.formula?.minimumAmount,
               bases: modal.formula?.bases || [],
             }}
             onSubmit={async (v) => {
@@ -457,6 +469,8 @@ export default function Costs({ apartmentId }) {
                     type: v.formulaType,
                     factor: v.factor,
                     percent: v.percent,
+                    minimumAmount:
+                      v.formulaType === "fixed" ? null : v.minimumAmount,
                     bases: v.bases,
                   },
                 },
@@ -479,7 +493,13 @@ export default function Costs({ apartmentId }) {
                     type="number"
                     min={0}
                     step={1}
-                    disabled={Boolean(v.amountSource)}
+                    disabled={Boolean(
+                      v.amountSource &&
+                      (fieldValue(snapshot, apartmentId, v.amountSource) !=
+                        null ||
+                        fieldAnswer(snapshot, apartmentId, v.amountSource)
+                          ?.state === "not_applicable"),
+                    )}
                     value={v.amount}
                     onChange={(x) => u("amount", x)}
                   />
@@ -570,6 +590,16 @@ export default function Costs({ apartmentId }) {
                           </div>
                         </>
                       )}
+                      {v.formulaType !== "fixed" && (
+                        <Field
+                          label={t(locale, "initialMinimum")}
+                          type="number"
+                          min={0}
+                          step={1}
+                          value={v.minimumAmount}
+                          onChange={(amount) => u("minimumAmount", amount)}
+                        />
+                      )}
                       <SelectField
                         label={t(locale, "treatment")}
                         value={v.treatment}
@@ -579,7 +609,10 @@ export default function Costs({ apartmentId }) {
                       <SelectField
                         label={t(locale, "phase")}
                         value={v.phase}
-                        onChange={(x) => u("phase", x)}
+                        onChange={(x) => {
+                          u("phase", x);
+                          if (x !== "upfront") u("includeInInitialFee", false);
+                        }}
                         options={options(["upfront", "recurring", "move_out"])}
                       />
                       <SelectField
@@ -673,6 +706,26 @@ export default function Costs({ apartmentId }) {
                     onChange={(x) => u("payee", x)}
                   />
                 </div>
+                {v.kind === "cost" && (
+                  <>
+                    <p className="cost-calculation-help">
+                      {t(locale, "initialCustomHelp")}
+                    </p>
+                    <Toggle
+                      label={t(locale, "includeInInitialFee")}
+                      checked={Boolean(v.includeInInitialFee)}
+                      onChange={(checked) => {
+                        u("includeInInitialFee", checked);
+                        if (checked) u("phase", "upfront");
+                      }}
+                    />
+                    <Toggle
+                      label={t(locale, "amountIsEstimate")}
+                      checked={Boolean(v.amountIsEstimate)}
+                      onChange={(checked) => u("amountIsEstimate", checked)}
+                    />
+                  </>
+                )}
                 <Field
                   label={t(locale, "costEvidence")}
                   type="textarea"

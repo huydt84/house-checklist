@@ -79,7 +79,7 @@ test("comparison includes only selected properties' known facts and affirmative 
   assert.deepEqual(rows([], {}), []);
 });
 
-test("comparison summaries hide unentered totals and fares but keep confirmed zero and partial amounts", () => {
+test("comparison summaries label estimates, hide missing fares and retain entered zero", () => {
   const snapshot = {
     ...emptySnapshot(),
     ...instantiateTemplate(randomUUID),
@@ -93,7 +93,20 @@ test("comparison summaries hide unentered totals and fares but keep confirmed ze
       { id: "work", purpose: "work", frequency: 4, frequencyUnit: "month" },
     ],
   };
-  assert.deepEqual(comparisonSummaryRows(snapshot, ["a", "b"]), []);
+  assert.deepEqual(comparisonSummaryRows(snapshot, ["a", "b"]), [
+    {
+      kind: "cost",
+      label: "upfront",
+      values: [20000, 20000],
+      basis: ["initialPartialEstimate", "initialPartialEstimate"],
+    },
+    {
+      kind: "cost",
+      label: "initialEstimatedAddition",
+      values: [20000, 20000],
+      basis: ["initialStatus_estimated", "initialStatus_estimated"],
+    },
+  ]);
   for (const [apartmentId, key, value, scenarioId = null] of [
     ["b", "H03", 0],
     ["c", "H01", 45000],
@@ -112,12 +125,22 @@ test("comparison summaries hide unentered totals and fares but keep confirmed ze
       row.kind === "cost" ? row.label : row.scenario.id,
       row.values,
     ]);
-  assert.deepEqual(values(["a", "b"]), [["deposits", [null, 0]]]);
+  assert.deepEqual(values(["a", "b"]), [
+    ["upfront", [20000, 20000]],
+    ["initialKnownSubtotal", [null, 0]],
+    ["initialEstimatedAddition", [20000, 20000]],
+    ["deposits", [null, 0]],
+  ]);
   assert.deepEqual(values(["a", "c"]), [
     ["monthlyHousing", [null, 45000]],
-    ["upfront", [null, 45000]],
+    ["upfront", [20000, 137000]],
+    ["initialKnownSubtotal", [null, 45000]],
+    ["initialEstimatedAddition", [20000, 92000]],
     ["total24", [null, 0]],
     ["work", [null, 0]],
   ]);
-  assert.deepEqual(values(["a"]), []);
+  assert.deepEqual(values(["a"]), [
+    ["upfront", [20000]],
+    ["initialEstimatedAddition", [20000]],
+  ]);
 });

@@ -1,9 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RouteLink, useRouteState } from "../navigation";
 import {
   ArrowLeft,
-  ArrowRight,
   DownloadSimple,
   ArrowsOut,
   ArrowsIn,
@@ -21,7 +20,6 @@ import {
   Toggle,
   Empty,
   ErrorNotice,
-  FieldStatus,
 } from "../ui";
 import {
   completion,
@@ -30,12 +28,13 @@ import {
   findAnswer,
   answerState,
   answerRows,
-  meaningful,
 } from "../../lib/domain.mjs";
 import { t, dateLabel, errorText } from "../../lib/i18n.mjs";
 import { prepareViewing } from "../../lib/client-store.mjs";
 import PdfExport from "../PdfExport";
-import AnswerControl from "../AnswerControl";
+import AnswerControl, { Value } from "../AnswerControl";
+import OverviewFieldsButton, { overviewFieldLabel } from "../OverviewFields";
+import { overviewFields } from "../../lib/overview.mjs";
 import RenameDialog from "../RenameDialog";
 import ApartmentStateControls from "../ApartmentStateControls";
 import Costs from "./Costs";
@@ -53,8 +52,6 @@ export default function Apartment({ id }) {
     online,
     session,
     setNotice,
-    full,
-    setFull,
   } = useHouse();
   const [routeTab, setTab] = useRouteState("tab", "overview"),
     [edit, setEdit] = useState(false),
@@ -63,11 +60,21 @@ export default function Apartment({ id }) {
     [error, setError] = useState(null),
     [preparing, setPreparing] = useState(false);
   const [query, setQuery] = useState("");
+  const [editCriterion, setEditCriterion] = useState(null);
   const tab = ["overview", "viewing", "costs", "travel", "photos"].includes(
     routeTab,
   )
     ? routeTab
     : "overview";
+  const tabList = useRef(null);
+  // Phones scroll the tab row sideways; keep the open tab in view.
+  useEffect(() => {
+    const list = tabList.current;
+    const active = list?.querySelector('[aria-selected="true"]');
+    if (active)
+      list.scrollLeft =
+        active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }, [tab, id, locale]);
   const apt = snapshot.apartments.find((a) => a.id === id);
   if (!apt)
     return (
@@ -99,25 +106,7 @@ export default function Apartment({ id }) {
         </RouteLink>
       </div>
       <PageTitle title={apt.name} description={apt.address}>
-        {editable && (
-          <>
-            <Button variant="secondary" onClick={() => setRename(true)}>
-              <PencilSimple size={18} aria-hidden="true" />
-              {t(locale, "renameProperty")}
-            </Button>
-            <Button variant="secondary" onClick={() => setEditAddress(true)}>
-              <MapPin size={18} aria-hidden="true" />
-              {t(locale, "editAddress")}
-            </Button>
-          </>
-        )}
         <PdfExport kind="property" apartmentIds={[id]} />
-        {tab === "viewing" && (
-          <Button variant="secondary" onClick={() => setFull(!full)}>
-            {full ? <ArrowsIn /> : <ArrowsOut />}
-            {t(locale, full ? "exitViewing" : "viewingMode")}
-          </Button>
-        )}
         <Button
           disabled={!online || preparing}
           variant="secondary"
@@ -139,12 +128,33 @@ export default function Apartment({ id }) {
           {t(locale, preparing ? "saving" : "prepare")}
         </Button>
       </PageTitle>
-      <ApartmentStateControls apartment={apt}>
+      <ApartmentStateControls
+        apartment={apt}
+        menuItems={
+          editable
+            ? [
+                {
+                  label: t(locale, "renameProperty"),
+                  icon: <PencilSimple size={18} aria-hidden="true" />,
+                  opensDialog: true,
+                  onClick: () => setRename(true),
+                },
+                {
+                  label: t(locale, "editAddress"),
+                  icon: <MapPin size={18} aria-hidden="true" />,
+                  opensDialog: true,
+                  onClick: () => setEditAddress(true),
+                },
+              ]
+            : []
+        }
+      >
         <CriteriaSearchField query={query} onChange={setQuery} />
       </ApartmentStateControls>
       <ErrorNotice>{error}</ErrorNotice>
       <div
         className="detail-tabs"
+        ref={tabList}
         role="tablist"
         aria-label={apt.name}
         onKeyDown={(e) => {
@@ -202,47 +212,84 @@ export default function Apartment({ id }) {
         ) : tab === "overview" ? (
           <>
             <div className="overview-top">
-              <div className="panel overview-summary">
-                <div className="section-heading">
-                  <h2>{t(locale, "overview")}</h2>
-                  {editable && (
-                    <button
-                      className="text-button"
-                      onClick={() => setEdit(true)}
-                    >
-                      <PencilSimple />
-                      {t(locale, "edit")}
-                    </button>
-                  )}
+              <div className="overview-summary">
+                <div className="section-heading overview-summary-heading">
+                  <h2>{t(locale, "propertyDetails")}</h2>
+                  <div className="button-row">
+                    <OverviewFieldsButton />
+                    {editable && (
+                      <button
+                        className="text-button"
+                        onClick={() => setEdit(true)}
+                      >
+                        <PencilSimple />
+                        {t(locale, "edit")}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <dl className="facts-grid">
-                  {[
-                    "room",
-                    "viewingAt",
-                    "rentStart",
-                    "agentName",
-                    "agentEmail",
-                    "agentPhone",
-                  ].map((key) => (
-                    <div key={key}>
-                      <dt className="field-label">
-                        {t(locale, key)}
-                        {meaningful(apt[key], "text") && (
-                          <FieldStatus value={apt[key]} locale={locale} />
-                        )}
-                      </dt>
-                      <dd>
-                        {apt[key]
-                          ? key === "status"
-                            ? t(locale, apt[key])
-                            : key === "viewingAt"
-                              ? dateLabel(apt[key], locale, true)
-                              : apt[key]
-                          : "—"}
-                      </dd>
-                    </div>
-                  ))}
+                  {overviewFields(snapshot).map((field) =>
+                    field.kind === "criterion" ? (
+                      <div key={field.id}>
+                        <dt>{overviewFieldLabel(field, locale)}</dt>
+                        <dd>
+                          {editable ? (
+                            <button
+                              className="text-button overview-answer"
+                              aria-label={`${t(locale, "edit")}: ${overviewFieldLabel(field, locale)}`}
+                              onClick={() => setEditCriterion(field.criterion)}
+                            >
+                              <Value
+                                answer={findAnswer(
+                                  snapshot,
+                                  id,
+                                  field.criterion.id,
+                                )}
+                                criterion={field.criterion}
+                                locale={locale}
+                              />
+                              <PencilSimple aria-hidden="true" />
+                            </button>
+                          ) : (
+                            <Value
+                              answer={findAnswer(
+                                snapshot,
+                                id,
+                                field.criterion.id,
+                              )}
+                              criterion={field.criterion}
+                              locale={locale}
+                            />
+                          )}
+                        </dd>
+                      </div>
+                    ) : (
+                      <div key={field.id}>
+                        <dt>{t(locale, field.key)}</dt>
+                        <dd>
+                          {apt[field.key]
+                            ? [
+                                "viewingAt",
+                                "rentStart",
+                                "handoverDate",
+                                "moveOutDate",
+                              ].includes(field.key)
+                              ? dateLabel(
+                                  apt[field.key],
+                                  locale,
+                                  field.key === "viewingAt",
+                                )
+                              : apt[field.key]
+                            : "—"}
+                        </dd>
+                      </div>
+                    ),
+                  )}
                 </dl>
+                {!overviewFields(snapshot).length && (
+                  <p className="muted">{t(locale, "overviewFieldsEmpty")}</p>
+                )}
                 <div className="button-row">
                   {apt.mapUrl && (
                     <a
@@ -277,23 +324,6 @@ export default function Apartment({ id }) {
                     </a>
                   )}
                 </div>
-              </div>
-              <div className="viewing-summary">
-                <p className="eyebrow">{t(locale, "viewing")}</p>
-                <strong>
-                  {c.answered}
-                  <span> / {c.total}</span>
-                </strong>
-                <p>
-                  {c.total ? t(locale, "answered") : t(locale, "noApplicable")}
-                </p>
-                {c.journeysMissing && (
-                  <p className="muted">{t(locale, "journeysMissing")}</p>
-                )}
-                <Button onClick={() => setTab("viewing")}>
-                  {t(locale, "viewing")}
-                  <ArrowRight />
-                </Button>
               </div>
             </div>
             <div className="canonical-grid">
@@ -333,6 +363,21 @@ export default function Apartment({ id }) {
           <Files apartmentId={id} />
         )}
       </div>
+      <Dialog
+        open={Boolean(editCriterion)}
+        onClose={() => setEditCriterion(null)}
+        title={editCriterion ? textFor(editCriterion, locale) : ""}
+        locale={locale}
+      >
+        {editCriterion && (
+          <AnswerControl
+            key={editCriterion.id}
+            apartmentId={id}
+            criterion={editCriterion}
+            compact
+          />
+        )}
+      </Dialog>
       <Dialog
         open={editAddress}
         onClose={() => setEditAddress(false)}
@@ -428,7 +473,7 @@ export default function Apartment({ id }) {
                   }}
                 />
                 <Field
-                  label={`${t(locale, "viewingAt")} · Asia/Tokyo`}
+                  label={`${t(locale, "viewingAt")} (Asia/Tokyo)`}
                   type="datetime-local"
                   value={v.viewingAt}
                   onChange={(x) => u("viewingAt", x)}
@@ -468,7 +513,7 @@ export default function Apartment({ id }) {
   );
 }
 function Checklist({ apartmentId }) {
-  const { locale, snapshot } = useHouse();
+  const { locale, snapshot, full, setFull } = useHouse();
   const sections = snapshot.sections
     .filter((s) => s.enabled && s.key !== "B")
     .sort((a, b) => a.order - b.order);
@@ -512,7 +557,6 @@ function Checklist({ apartmentId }) {
   return (
     <div className="checklist-layout">
       <aside className="section-nav">
-        <p className="eyebrow">{t(locale, "section")}</p>
         {sections.map((s) => (
           <button
             key={s.id}
@@ -535,7 +579,7 @@ function Checklist({ apartmentId }) {
             onChange={setSection}
             options={sections.map((s) => ({
               value: s.id,
-              label: `${s.key}. ${textFor(s, locale)} · ${progressLabel(s)}`,
+              label: `${s.key}. ${textFor(s, locale)} (${progress.get(s.id).answered}/${progress.get(s.id).total})`,
             }))}
           />
         </div>
@@ -562,9 +606,12 @@ function Checklist({ apartmentId }) {
             checked={required}
             onChange={setRequired}
           />
+          <Button variant="secondary" onClick={() => setFull(!full)}>
+            {full ? <ArrowsIn /> : <ArrowsOut />}
+            {t(locale, full ? "exitViewing" : "viewingMode")}
+          </Button>
         </div>
         <div className="section-intro">
-          <p className="eyebrow">{currentSection?.key}</p>
           <h2>{textFor(currentSection, locale)}</h2>
           <span>{currentSection && progressLabel(currentSection)}</span>
         </div>

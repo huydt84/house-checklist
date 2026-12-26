@@ -200,7 +200,13 @@ test("Excel files preserve numeric costs, missing answers, evidence, dates and l
       .includes("Includes locally saved changes awaiting synchronization."),
   );
   assert.ok(rows.flat().includes("Exported from the offline copy."));
-  assert.equal(find("Upfront personal cash · Basis")[1], "Known charges");
+  assert.equal(
+    find("Upfront personal cash · Basis")[1],
+    "Partial estimate · some charges unresolved",
+  );
+  assert.equal(find("Upfront personal cash")[1], 144500);
+  assert.equal(find("Estimated addition")[1], 94500);
+  assert.match(find("Brokerage fee · Basis")[1], /Estimated.*1.1 × Rent/);
   assert.deepEqual(input, before);
   const next = await createComparisonExcel({
     ...input,
@@ -232,6 +238,31 @@ test("Excel reports use the active Japanese or Vietnamese labels and explain emp
       false,
     );
   }
+});
+
+test("Excel compares linked fees under their shared label and retains each custom charge name", async () => {
+  const input = fixture();
+  input.snapshot.records = [
+    { id: "plan-a", apartmentId: "a", name: "Plan A", amount: 30000 },
+    { id: "plan-b", apartmentId: "b", name: "Plan B", amount: 15000 },
+  ].map((record) => ({
+    ...record,
+    kind: "cost",
+    amountSource: "H07",
+    includeInInitialFee: true,
+    phase: "upfront",
+  }));
+  const { blob } = await createComparisonExcel(input);
+  const rows = await readSheet(blob);
+  assert.deepEqual(
+    rows.find(([label]) => label === "Initial guarantor fee"),
+    ["Initial guarantor fee", 30000, 15000],
+  );
+  const basis = rows.find(
+    ([label]) => label === "Initial guarantor fee · Basis",
+  );
+  assert.match(basis[1], /^Plan A · Entered/);
+  assert.match(basis[2], /^Plan B · Entered/);
 });
 
 test("Excel export requires two to four distinct active apartments", async () => {

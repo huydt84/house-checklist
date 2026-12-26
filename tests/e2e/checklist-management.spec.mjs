@@ -66,9 +66,11 @@ test("collection checklist entry points preserve scope and show saved checks in 
         locale,
         testInfo.outputPath(`menu-${width}.png`),
       );
-      await expect(page.locator(".page-description")).toContainText(
-        collection.name,
-      );
+      await expect(
+        page
+          .locator(".sidebar:visible,.mobile-tools:visible")
+          .getByText(collection.name, { exact: true }),
+      ).toBeVisible();
       expect(new URL(page.url()).searchParams.get("collection")).toBe(
         collection.id,
       );
@@ -120,7 +122,7 @@ test("collection checklist entry points preserve scope and show saved checks in 
       .getByRole("button", { name: "Add a check", exact: true })
       .click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByLabel("Label · English", { exact: true }).fill(name);
+    await dialog.getByLabel("Label (English)", { exact: true }).fill(name);
     await dialog.getByLabel("Section", { exact: true }).click();
     await page
       .getByRole("option", { name: sections[1].labels.en, exact: true })
@@ -136,7 +138,7 @@ test("collection checklist entry points preserve scope and show saved checks in 
     );
     await row.getByRole("button", { name: "Edit", exact: true }).click();
     await dialog
-      .getByLabel("Label · English", { exact: true })
+      .getByLabel("Label (English)", { exact: true })
       .fill(`${name} — updated`);
     await dialog
       .getByRole("button", { name: "Save changes", exact: true })

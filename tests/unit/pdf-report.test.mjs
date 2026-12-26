@@ -216,10 +216,12 @@ test("property PDFs omit empty data while retaining zero, No, exemptions, eviden
     "conflicts",
     "offline copy",
     "Unconfirmed quote",
+    "Initial fee breakdown",
+    "Missing amount",
+    "Estimated",
   ])
     assert.ok(output.includes(phrase), phrase);
   for (const phrase of [
-    "Unknown",
     "Not checked",
     "Empty field",
     "Whitespace field",

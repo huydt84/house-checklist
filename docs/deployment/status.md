@@ -2,15 +2,87 @@
 
 Historical screenshots and generated matrices were removed on 2026-10-04. Their paths below identify the earlier checks; this cleanup did not recheck or change the deployment.
 
-Last checked: 2026-10-03, Asia/Tokyo.
+Last checked: 2026-10-22, Asia/Tokyo.
 
 Production: [House Checklist](https://house-checklist-three.vercel.app/).
+
+## Configurable Overview fields, 2026-10-22
+
+`pnpm deploy:prod` completed as `dpl_EcNYryb3Ymty9W3b2hL32C3UeJBr`.
+The [production deployment](https://house-checklist-1tm591vqh-huydts-projects.vercel.app)
+is Ready and assigned to the production alias above. The runner synced
+configuration internally from the ignored `.env`. The pending-migration audit
+was empty, and the runner applied none. Field selection uses the existing
+`collection.settings` JSON with up to six ordered field references.
+
+Lint, 38 domain tests, and 22 database tests passed. The initial full browser
+run passed 103 of 108 cases. Four PDF failures came from the new test leaving
+the shared profile language in Vietnamese. The test now resets the language to
+English in `finally`. One WebKit property-order failure recorded transient access-control
+console noise during role switching. After that cleanup fix and a rebuild,
+a fresh Chromium and WebKit replay of Overview fields, all PDF cases, and
+property ordering passed 12 of 12 cases in 53.3 seconds, including all five
+initial failures. The visual review closed with a ship verdict across 16
+captures at 320, 390, 1440, and 1920px after the 320px recaptures. Production
+code is unchanged since deployment, and the production smoke remains valid.
+
+Read-only production smoke checks at `2026-10-22T11:39:00Z` confirmed homepage
+HTTP 200 and chooser markers in published JavaScript. The session reported
+`local: false`, a local-persona cookie remained anonymous, the private endpoint
+returned HTTP 401, and Google sign-in was configured. Evidence:
+`.impeccable/review/production-overview-check.json`.
+
+## Comparison status filter, 2026-10-15
+
+`pnpm deploy:prod` completed as `dpl_5Ng9QsdHCTVEeEbe1rGbcaT1Nu7z`
+and updated the production alias. The remote build used pnpm 11.25.0 and is
+Ready. Credentials were synced from the ignored `.env` through standard input;
+no migrations were pending or applied.
+
+The comparison status selector filters the property picker, comparison columns,
+mobile pair, and PDF/Excel exports. Existing selections survive filter changes.
+Reload/history preserve the filter, and fewer than two matching selections show
+guidance plus an All statuses action.
+
+Build/lint, 36 unit tests, 20 isolated database tests, and all 16 relevant browser
+cases pass across the initial run and focused rerun in Chromium/mobile WebKit.
+UI verification covers 320, 390, 1440, and 1920px without document overflow.
+The older missing-cost comparison fixture now explicitly excludes estimates.
+
+Live Vietnamese verification confirmed that Ưu tiên reduces the picker from
+12 active properties to five while preserving the two selected comparison
+columns. Đang cân nhắc shows the filtered empty state and disables exports;
+All statuses restores the selections. Browser error logs are empty. Homepage,
+anonymous session, and service worker return 200; anonymous authentication is
+disabled and `local` is false. No production rental data was edited.
+Proof: `comparison-status-production-2026-10-15.png`.
+
+## Initial-fee release, 2026-10-12
+
+`pnpm deploy:prod` completed as `dpl_6cbW1n3Cng2bX8eXWEQPPbW3wBjJ`
+and updated the production alias. Production credentials were synced from the
+ignored `.env` through standard input. No migrations were pending or applied.
+Browser research artifacts are excluded from deployment uploads.
+
+Read-only verification in the existing signed-in workspace confirmed the new
+Vietnamese Costs breakdown. Saved rent of ¥37,000 and management of ¥2,000
+produce a ¥39,000 known subtotal plus ¥80,200 of default estimates, for a
+¥119,200 partial estimate. Missing charges remain visible, and existing custom
+records remain references until selected. No production rental data was edited.
+Proof: `initial-fees-production-2026-10-12.png`.
+
+The homepage, anonymous session endpoint, and service worker return HTTP 200.
+The anonymous session has no authenticated user and reports local authentication
+disabled. Vercel confirms the deployment is Ready and assigned to the production
+alias. Local verification for this release passed 36 unit tests, 20 database
+tests, and 18 relevant Chromium/mobile-WebKit browser tests, with the final
+Excel checks repeated after the export label correction. Build and lint passed.
 
 The live application is accessible and usable for Google sign-in, private rental collections, checklist answers, comparisons, and private file storage. Optional Gmail invitation consent is pending separately; no email has been sent.
 
 ## Isolated services
 
-- Vercel project `house-checklist`, team `huydts-projects`, Node 24. Latest ready deployment: `dpl_CtDFfeCKBEQmPg3wHkCyqKcRitf5`.
+- Vercel project `house-checklist`, team `huydts-projects`, Node 24. Latest ready deployment: `dpl_EcNYryb3Ymty9W3b2hL32C3UeJBr`.
 - Google Cloud project `House Checklist`, ID `house-checklist-510313`. Web client `House Checklist Web`; audience In production. Gmail API enabled.
 - Google callbacks: `https://house-checklist-three.vercel.app/api/auth/callback/google` and `http://127.0.0.1:3001/api/auth/callback/google`.
 - Neon resource `neon-canary-tree`, ID `lively-river-58175623`, free plan, connected only to this Vercel project. Migrations `001_initial.sql`, `1790938090739_multiple-owned-collections.sql`, and `1790940000000_property_decisions_and_viewing.sql` applied; no local sample seed applied to production.

@@ -383,7 +383,7 @@ const fixture = {
     },
   ],
 };
-test("automatic housing summaries ignore optional records of every type, regardless of name", () => {
+test("automatic housing summaries ignore unselected reference records of every type, regardless of name", () => {
   const s = {
     ...emptySnapshot(),
     collection: { settings: {} },
@@ -465,7 +465,7 @@ test("automatic housing summaries ignore optional records of every type, regardl
   assert.equal(apartmentCosts(s, "apt").monthly, 50000);
   assert.equal(apartmentCosts(s, "apt").expense, null);
   assert.equal(apartmentCosts(s, "apt").net, null);
-  assert.equal(apartmentCosts(s, "apt").upfront, 52000);
+  assert.equal(apartmentCosts(s, "apt").upfront, 146500);
   assert.equal(apartmentCosts(s, "apt").complete, false);
   s.answers = s.answers.filter((a) => a.criterionId !== "H02");
   assert.equal(apartmentCosts(s, "apt").monthly, null);

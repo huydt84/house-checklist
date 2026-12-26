@@ -130,7 +130,7 @@ async function compareNav(page) {
     .click();
 }
 
-test("property PDF downloads offline with local data, mixed-language text and no unknown fields", async ({
+test("property PDF downloads offline with local data, mixed-language text and unresolved initial fees", async ({
   page,
   browserName,
 }, testInfo) => {
@@ -168,7 +168,9 @@ test("property PDF downloads offline with local data, mixed-language text and no
     expect(report.text).toContain("29");
     expect(report.text).toContain("Final recorded detail.");
     expect(report.text).toContain("awaiting synchronization");
-    expect(report.text).not.toContain("Unknown");
+    expect(report.text).toContain("Initial fee breakdown");
+    expect(report.text).toContain("Missing amount");
+    expect(report.text).toContain("Partial estimate");
     expect(report.text).not.toContain("Not checked");
     expect(report.text).not.toContain("Agent name");
     expect(report.text).not.toContain("24-month expense");
@@ -204,6 +206,9 @@ test("comparison PDF downloads all four selected properties, honors filters and 
     for (const apt of data.apartments) expect(report.text).toContain(apt.name);
     expect(report.text).toContain("Applied checklist filters");
     expect(report.text).toContain("50,000");
+    expect(report.text).toContain("144,500");
+    expect(report.text).toContain("94,500");
+    expect(report.text).toContain("Estimated addition");
     expect(report.text).toContain("1,200,000");
     expect(report.text).toContain("A02");
     expect(report.text).not.toContain("A03");

@@ -1,0 +1,110 @@
+{
+  "observedOn": "2026-10-12",
+  "method": "Submitted each public listing URL through Sorai's URL form, then compared the response with the source listing. No inquiries sent.",
+  "cases": [
+    {
+      "name": "Stylio Nakanobu II WEST",
+      "url": "https://suumo.jp/chintai/bc_100530459479/",
+      "values": {
+        "H01": 124000,
+        "H02": 10000,
+        "H03": 124000,
+        "H04": 0,
+        "H05": 68200,
+        "H07": 67000,
+        "H10": 44000,
+        "H12": 16600,
+        "H13": 60500,
+        "F05": 0,
+        "F06": 0,
+        "G06": 0
+      },
+      "included": { "H13": true },
+      "soraiTotal": 514300,
+      "withDefaultBrokerage": 582500,
+      "withoutCleaning": 453800,
+      "notes": "Sorai included room and air-conditioner cleaning. The source also describes these as move-out liabilities. Reproducing Sorai requires explicitly including them; the app must allow excluding them."
+    },
+    {
+      "name": "AI Flat Bunkyo Honkomagome 1102",
+      "url": "https://www.homes.co.jp/chintai/room/a45e5cf176118c32c7b5c0946fd3d4438bb5feef/",
+      "values": {
+        "H01": 212000,
+        "H02": 15000,
+        "H03": 0,
+        "H04": 0,
+        "H05": 116600,
+        "H07": 113500,
+        "H10": 16500,
+        "H12": null,
+        "F05": 0,
+        "F06": 0,
+        "G06": 0
+      },
+      "included": {},
+      "soraiTotal": 493600,
+      "withDefaultBrokerage": 610200,
+      "notes": "Zero deposit/key money; insurance is required without a quoted amount. Sorai inserts 20000 yen. The 1.5% monthly guarantor payment is not another initial charge."
+    },
+    {
+      "name": "LAPIS Honkomagome 102",
+      "url": "https://www.homes.co.jp/chintai/room/e8a1f751e4daf6a8bc38c32a6ffc57380ff14bdf/",
+      "values": {
+        "H01": 97000,
+        "H02": 7000,
+        "H03": 48500,
+        "H04": 145500,
+        "H05": 53350,
+        "H07": 10000,
+        "H10": 19800,
+        "H12": 900,
+        "F05": 0,
+        "F06": 0,
+        "G06": 0
+      },
+      "included": {},
+      "soraiTotal": 382050,
+      "withDefaultBrokerage": 435400,
+      "notes": "Fractional deposit/key money. Sorai selects JACCS's fixed 10000-yen plan from alternative guarantor plans. Source insurance is 900 yen/month; Sorai incorrectly labels it two-year insurance. App can represent one monthly installment using a linked custom charge."
+    },
+    {
+      "name": "Instyle Residence Honkomagome 7F",
+      "url": "https://suumo.jp/chintai/bc_100527591733/",
+      "values": {
+        "H01": 143000,
+        "H02": 10000,
+        "H03": 143000,
+        "H04": 0,
+        "H05": 78650,
+        "H07": 76500,
+        "H10": 33000,
+        "H12": null,
+        "H13": 59400,
+        "F05": 0,
+        "F06": 0,
+        "G06": 0
+      },
+      "included": { "H13": true },
+      "estimatedSources": ["H07"],
+      "soraiTotal": 563550,
+      "withDefaultBrokerage": 642200,
+      "notes": "Sorai chooses 50% from a stated 50-60% guarantor range, adds cleaning, and excludes a monthly 220-yen transfer fee. The free-rent offer has date restrictions, so a prepaid override needs confirmed applicability."
+    }
+  ],
+  "otherAttempts": [
+    {
+      "url": "https://suumo.jp/chintai/bc_100511258957/",
+      "result": "Sorai could not extract rent; not used as a calculation fixture."
+    },
+    {
+      "url": "https://www.homes.co.jp/chintai/room/e8e9f4a2ca34311766de60583c733204d05d4105/",
+      "soraiTotal": 229900,
+      "result": "Source listing was expired. Sorai returned generic guarantor, insurance and 22000-yen lock estimates; not used as verified listing terms."
+    },
+    {
+      "url": "https://suumo.jp/chintai/bc_100519990928/",
+      "soraiTotal": 229350,
+      "result": "Sorai returned generic guarantor, insurance and 22000-yen lock estimates without detailed extracted fees; source fee terms not verified, so not used as a calculation fixture."
+    }
+  ]
+}

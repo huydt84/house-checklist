@@ -44,8 +44,14 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f8f8",
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f5f7f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#141c1e" },
+  ],
 };
+// Runs before first paint so a saved dark theme never flashes white.
+const themeScript = `try{var s=localStorage.getItem("house-theme");document.documentElement.dataset.theme=s==="light"||s==="dark"?s:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}`;
 export default function RootLayout({ children }) {
   return (
     <html
@@ -53,6 +59,9 @@ export default function RootLayout({ children }) {
       className={`${geist.variable} ${noto.variable} ${japanese.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

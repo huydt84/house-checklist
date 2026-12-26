@@ -20,7 +20,7 @@ export function CriteriaSearchField({ query, onChange }) {
   const { locale } = useHouse();
   return (
     <div className="property-criteria-search">
-      <label className="field-label" htmlFor="property-criteria-query">
+      <label className="sr-only" htmlFor="property-criteria-query">
         {t(locale, "searchCriteria")}
       </label>
       <div className="search-field">
@@ -29,7 +29,7 @@ export function CriteriaSearchField({ query, onChange }) {
           id="property-criteria-query"
           type="search"
           value={query}
-          placeholder={t(locale, "searchCriteriaPlaceholder")}
+          placeholder={t(locale, "searchCriteria")}
           autoComplete="off"
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {

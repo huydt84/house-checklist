@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { moreAction } from "./more-actions.mjs";
 
 test.use({ serviceWorkers: "block" });
 
@@ -61,7 +62,7 @@ test("archiving in another tab removes properties from comparison and frees sele
       const row = other.locator(
         `.property-row[data-property-id="${property.id}"]`,
       );
-      await row.getByRole("button", { name: "Archive", exact: true }).click();
+      await moreAction(row, "archive");
       await other
         .getByRole("dialog", { name: "Archive apartment?" })
         .getByRole("button", { name: "Archive", exact: true })

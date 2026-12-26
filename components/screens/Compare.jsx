@@ -9,6 +9,7 @@ import {
   textFor,
   completion,
   answerNotes,
+  STATUSES,
 } from "../../lib/domain.mjs";
 import PdfExport from "../PdfExport";
 import ExcelExport from "../ExcelExport";
@@ -26,15 +27,20 @@ export default function Compare() {
     navigate,
     navigationPatch,
   } = useHouse();
-  const [section, setSection] = useRouteState("compareSection"),
+  const [statusValue, setStatus] = useRouteState("compareStatus"),
+    [section, setSection] = useRouteState("compareSection"),
     [stage, setStage] = useRouteState("compareStage"),
     [required, setRequired] = useRouteState("compareRequired", false),
     [unanswered, setUnanswered] = useRouteState("compareUnanswered", false),
     [questions, setQuestions] = useRouteState("compareQuestions", false),
     [pairValue, setPairValue] = useRouteState("pair");
   const pairIds = pairValue.split(",");
+  const status = STATUSES.includes(statusValue) ? statusValue : "";
+  const aptOptions = snapshot.apartments.filter(
+    (a) => !a.archived && (!status || a.status === status),
+  );
   const apartments = selected
-    .map((id) => snapshot.apartments.find((a) => a.id === id))
+    .map((id) => aptOptions.find((a) => a.id === id))
     .filter(Boolean);
   const firstId = apartments.some((a) => a.id === pairIds[0])
     ? pairIds[0]
@@ -82,7 +88,6 @@ export default function Compare() {
     [firstId, secondId].filter(Boolean),
     filters,
   );
-  const aptOptions = snapshot.apartments.filter((a) => !a.archived);
   const summaryRows = comparisonSummaryRows(
     snapshot,
     apartments.map((a) => a.id),
@@ -129,10 +134,7 @@ export default function Compare() {
   };
   return (
     <>
-      <PageTitle
-        title={t(locale, "compare")}
-        description={t(locale, "compareHelp")}
-      >
+      <PageTitle title={t(locale, "compare")}>
         <ExcelExport
           apartmentIds={apartments.map((a) => a.id)}
           filters={filters}
@@ -145,6 +147,16 @@ export default function Compare() {
           disabled={apartments.length < 2}
         />
       </PageTitle>
+      <SelectField
+        className="compare-status-filter"
+        label={t(locale, "status")}
+        value={status}
+        onChange={setStatus}
+        options={[
+          { value: "", label: t(locale, "allStatuses") },
+          ...STATUSES.map((value) => ({ value, label: t(locale, value) })),
+        ]}
+      />
       <div className="compare-picker">
         {aptOptions.map((a) => (
           <Toggle
@@ -159,12 +171,21 @@ export default function Compare() {
       {apartments.length < 2 ? (
         <Empty
           title={t(locale, "emptyCompare")}
-          description={t(locale, "emptyCompareText")}
+          description={t(
+            locale,
+            status ? "emptyCompareFilteredText" : "emptyCompareText",
+          )}
           icon={<Columns size={44} />}
         >
-          <Button onClick={() => navigate("apartments")}>
-            {t(locale, "apartments")}
-          </Button>
+          {status ? (
+            <Button onClick={() => setStatus("")}>
+              {t(locale, "allStatuses")}
+            </Button>
+          ) : (
+            <Button onClick={() => navigate("apartments")}>
+              {t(locale, "apartments")}
+            </Button>
+          )}
         </Empty>
       ) : (
         <>
@@ -235,7 +256,7 @@ export default function Compare() {
                 {!!summaryRows.length && (
                   <tr className="comparison-section">
                     <th colSpan={apartments.length + 1}>
-                      {t(locale, "costs")} · {t(locale, "knownCharges")}
+                      {t(locale, "costs")}
                     </th>
                   </tr>
                 )}
@@ -301,7 +322,7 @@ export default function Compare() {
               {[0, 1].map((index) => (
                 <div key={index}>
                   <SelectField
-                    label={`${t(locale, "apartments")} ${index + 1}`}
+                    label={`${t(locale, "apartment")} ${index + 1}`}
                     value={apartments[pair[index]]?.id || ""}
                     onChange={(value) => {
                       const next = [firstId, secondId];
@@ -351,7 +372,7 @@ export default function Compare() {
                 </h3>
                 {pairApartments.map((apt, i) => (
                   <div key={i}>
-                    <span>{apt.name}</span>
+                    <span className="sr-only">{apt.name}</span>
                     {row.kind === "cost" ? (
                       costValue(apt, row.label, row.values[i])
                     ) : (
@@ -381,7 +402,7 @@ export default function Compare() {
                   const apt = apartments[Math.min(idx, apartments.length - 1)];
                   return (
                     <div key={i}>
-                      <span>{apt.name}</span>
+                      <span className="sr-only">{apt.name}</span>
                       <div>{cell(apt, row)}</div>
                     </div>
                   );

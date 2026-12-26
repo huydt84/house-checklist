@@ -49,10 +49,7 @@ export default function Collections({
   };
   return (
     <div className="collections-screen">
-      <PageTitle
-        title={t(locale, "collections")}
-        description={t(locale, "collectionsDescription")}
-      >
+      <PageTitle title={t(locale, "collections")}>
         <Button onClick={onCreate} disabled={!online}>
           <Plus size={18} aria-hidden="true" />
           {t(locale, "newCollection")}

@@ -1,7 +1,7 @@
 "use client";
 import { RouteLink, useRouteState } from "../navigation";
 import { useState } from "react";
-import { Plus, ChatCircle, ArrowUpRight, Check } from "@phosphor-icons/react";
+import { Plus, ArrowRight } from "@phosphor-icons/react";
 import { useHouse, PageTitle, Form, Fields } from "../context";
 import { Button, Dialog, SelectField, Field, Chip, Empty } from "../ui";
 import { t } from "../../lib/i18n.mjs";
@@ -17,10 +17,7 @@ export default function Questions() {
   );
   return (
     <>
-      <PageTitle
-        title={t(locale, "questions")}
-        description={t(locale, "noQuestionsText")}
-      >
+      <PageTitle title={t(locale, "questions")}>
         <Button
           disabled={!editable || !snapshot.apartments.length}
           onClick={() =>
@@ -55,27 +52,22 @@ export default function Questions() {
               criterion = snapshot.criteria.find((c) => c.id === q.criterionId);
             return (
               <article key={q.id} className="question-row">
-                <div
-                  className={`question-icon ${q.status === "resolved" ? "resolved" : ""}`}
-                >
-                  {q.status === "resolved" ? <Check /> : <ChatCircle />}
-                </div>
                 <div>
                   <RouteLink
                     className="text-button"
                     patch={navigationPatch("apartments", q.apartmentId)}
                   >
                     {apt?.name}
-                    <ArrowUpRight />
+                    <ArrowRight aria-hidden="true" />
                   </RouteLink>
                   <h2>{q.text}</h2>
-                  <p>
-                    {criterion && `${textFor(criterion, locale)} · `}
-                    {q.responsible || t(locale, "unassessed")}
-                  </p>
+                  {criterion && <p>{textFor(criterion, locale)}</p>}
+                  {q.responsible && <p>{q.responsible}</p>}
                   {q.resolution && <p>{q.resolution}</p>}
                 </div>
-                <Chip>{t(locale, q.status)}</Chip>
+                {q.status === "resolved" && (
+                  <Chip tone="teal">{t(locale, "resolved")}</Chip>
+                )}
                 <Button
                   variant="secondary"
                   disabled={!editable}

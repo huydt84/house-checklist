@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { moreAction } from "./more-actions.mjs";
 
 const baseURL = "http://127.0.0.1:3001";
 async function persona(context, role) {
@@ -59,9 +60,7 @@ test("names can be cancelled, validated and renamed offline without losing pendi
     // Inspect the affected surfaces together at every required breakpoint.
     for (const width of [320, 390, 1440, 1920]) {
       await page.setViewportSize({ width, height: width < 700 ? 850 : 1000 });
-      await page
-        .getByRole("button", { name: "Rename property", exact: true })
-        .click();
+      await moreAction(page, "renameProperty");
       await expect(
         page.getByRole("dialog").getByLabel("Property name"),
       ).toHaveValue(name);
@@ -92,9 +91,7 @@ test("names can be cancelled, validated and renamed offline without losing pendi
         .click();
     }
     await page.setViewportSize({ width: 390, height: 850 });
-    await page
-      .getByRole("button", { name: "Rename property", exact: true })
-      .click();
+    await moreAction(page, "renameProperty");
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Property name").fill("   ");
     await dialog
@@ -113,9 +110,7 @@ test("names can be cancelled, validated and renamed offline without losing pendi
       .getByRole("button", { name: "Save changes", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
-    await page
-      .getByRole("button", { name: "Rename property", exact: true })
-      .click();
+    await moreAction(page, "renameProperty");
     await dialog.getByLabel("Property name").fill(`  ${renamedName}  `);
     await dialog.getByLabel("Property name").press("Enter");
     await expect(
@@ -208,14 +203,18 @@ for (const role of ["editor", "viewer"]) {
       page.getByRole("heading", { name: "Apartments", exact: true }),
     ).toBeVisible();
     await page.locator(".property-name").first().click();
-    if (role === "editor")
+    await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible();
+    const more = page.getByRole("button", {
+      name: "More actions",
+      exact: true,
+    });
+    if (role === "editor") {
+      await more.click();
       await expect(
-        page.getByRole("button", { name: "Rename property", exact: true }),
+        page.getByRole("menuitem", { name: "Rename property", exact: true }),
       ).toBeVisible();
-    else
-      await expect(
-        page.getByRole("button", { name: "Rename property", exact: true }),
-      ).toHaveCount(0);
+      await page.keyboard.press("Escape");
+    } else await expect(more).toHaveCount(0);
     await page
       .locator(".sidebar:visible,.mobile-tools:visible")
       .getByRole("button", { name: "Collection", exact: true })

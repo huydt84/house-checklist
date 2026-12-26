@@ -31,7 +31,10 @@ test("comparison filters the displayed mobile pair and updates when selected pro
     };
     for (const name of ["Compare first", "Compare second", "Compare third"])
       properties.push(
-        await mutate({ type: "apartment.put", payload: { name } }),
+        await mutate({
+          type: "apartment.put",
+          payload: { name, initialFeeSettings: { includeEstimates: false } },
+        }),
       );
     await mutate({
       type: "scenario.put",

@@ -216,7 +216,7 @@ The desktop shell has a sticky sidebar beside a flexible workspace. The sidebar 
 
 Page headers with PDF export stack their actions beneath the title at 1250px and below. The action row spans the content width and aligns left, wrapping only when its buttons need more space. This prevents Prepare for viewing from wrapping inside a half-width action group while unused space remains beside it. The scoped captures and measurements are in `.impeccable/review/header-responsive/`.
 
-At 700px and below, the sidebar becomes a fixed bottom navigation bar, and the sticky workspace bar is 88px high rather than 62px. Main padding becomes 28px 20px with 110px below the content; below 360px, side padding becomes 15px. The bottom navigation includes the safe-area inset. The collection menu and save state stay in the top bar. Three independent controls sit at the top right: a language dropdown, a sun/moon button that switches light and dark, and a profile menu with the user’s name and sign out. On phones the language uses its short code, the profile uses an avatar with the full name in its menu, and save status occupies a second header row. New users initially follow the system theme; clicking the theme button saves an explicit light/dark preference.
+At 700px and below, the sidebar becomes a fixed bottom navigation bar, and the sticky workspace bar is a single row. Main padding becomes 16px 20px with 96px below the content. The top bar, main area, and bottom navigation include the safe-area insets. The collection menu and save state stay in the top bar. Two controls sit at the top right: a language dropdown and a profile menu with the user’s name, the light/dark switch, and sign out. On phones the language uses its short code, the profile uses an avatar with the full name in its menu, and save status is an icon until it needs attention. New users initially follow the system theme; using the switch saves an explicit light/dark preference, which is applied before first paint.
 
 Lists use aligned desktop columns and border-separated rows. On phones, each property uses a full-width identity area with costs and progress below it. Member names and emails occupy a full row before role and revoke controls. Preference forms use one column at 700px and below; generic two-column forms collapse below 360px, and dialog forms collapse at 700px. These changes preserve long values and native date controls.
 
@@ -273,14 +273,15 @@ Errors use a uniform danger border and a soft danger background with an alert ro
 Apartment rows and every detail tab expose the same Status and Viewing status
 dropdowns. Decisions are Considering (the creation default), Disqualified, or
 Shortlisted; Viewed / Not Viewed is independent of scheduling and decisions.
-Owners and editors can Archive or Restore from either surface. Archived details
+Owners and editors can Archive from the More actions (⋯) menu on either surface;
+Restore is a visible button on archived apartments. Archived details
 show an explicit Archived label. The controls wrap on phones and remain read-only
 for viewers. Add apartment includes Name, Address, and Google Maps URL; Address
 and Google Maps URL can also be changed in the Overview edit form.
 
 Rows with a saved Google Maps URL expose a MapPin link beside the property facts,
 opening the saved destination in a new tab. Archive uses the danger color in both
-the list and detail controls and opens a confirmation dialog naming the property.
+the list and detail menus and opens a confirmation dialog naming the property.
 The dialog explains that data is retained and can be restored, focuses Cancel on
 opening, and accepts Cancel or Escape without changing the property. Restore
 remains a secondary action. Copy is available in EN/JA/VI. The property-state
@@ -288,22 +289,27 @@ browser tests verify both browser engines, light/dark themes, and widths of 320,
 390, 1440, and 1920px; build, lint, domain, and database tests also pass.
 
 The collection menu includes Rename collection for owners and editors on both
-desktop and phone. Property headers offer Rename property across detail tabs.
+desktop and phone. The More actions menu on a property offers Rename
+property and Edit address across detail tabs.
 Both use the shared focused dialog with one prefilled name field, Cancel, and
 Save changes. Names update in navigation and lists after saving on the device;
 the existing top-bar synchronization state reports server progress.
 
-Desktop navigation uses muted text and line icons. Hover adds soft fill; the active item has quiet teal fill and semibold accent text. Detail tabs use a thin active underline rather than a filled card. Mobile navigation uses icons with short labels and a clear teal active state. Preserve the functional collection selector label; it identifies a control rather than decorating a page title.
+Desktop navigation uses muted text and line icons. Hover adds soft fill; the active item has quiet teal fill and accent text. Selection never changes font weight, so labels do not shift. Detail tabs use a thin active underline rather than a filled card, and the row scrolls to keep the open tab in view on phones. Mobile navigation uses icons with short labels and a clear teal active state. Preserve the functional collection selector label; it identifies a control rather than decorating a page title.
 
 ### Collections navigation
 
-The top-bar collection name links to that collection's Apartments list. House Checklist links to Collections (`/?page=collections`) from the desktop sidebar and beside save status on the second mobile header row. The first mobile row separates the collection link from its 44px square switcher; long header names truncate while the list shows the full name. Native links retain URL/history behavior and the existing unsaved-form guard; entering a collection clears property and filter scope. Collection links and the mobile brand retain 44px minimum heights, shared visible keyboard focus, and accent/underline hover feedback.
+The top-bar collection name links to that collection's Apartments list. House Checklist links to Collections (`/?page=collections`) from the desktop sidebar and from the house icon at the start of the phone bar. The phone bar separates the collection link from its 44px square switcher; long header names truncate while the list shows the full name. Native links retain URL/history behavior and the existing unsaved-form guard; entering a collection clears property and filter scope. Collection links and the mobile brand retain 44px minimum heights, shared visible keyboard focus, and accent/underline hover feedback.
 
 Collections use flat divided rows with a semibold name-and-Phosphor-arrow link (18px desktop, 16px phone), a written role chip, and an Edit collection secondary action for owners/editors into the chosen collection's existing Preferences form. Phone rows stack identity above Edit collection; the page title stacks above Create collection. Create collection reuses the existing focused name dialog with a 120-character limit, and its list-page button is disabled offline with explanatory text. The empty state uses the shared treatment. The mobile brand's 11px text preserves the compact header role; these local sizes do not extend shared tokens. `.impeccable/review/collections-navigation/finish-review.md` records ship at this extension's scope after inspecting all 11 captures in its `matrix.json`.
 
+### Overview summary fields
+
+Owners and editors have a Choose fields action beside Edit in the Overview summary. Each collection saves an ordered selection of zero to six property metadata fields or active apartment-scope checklist fields, including custom fields. The shared dialog has searchable checkboxes grouped into Property details and Checklist, a selected count, and a selected list with 44px Up, Down, and Remove controls. At six selections, unchecked options are disabled and limit guidance remains visible. Save changes uses the existing synchronization flow; Cancel discards the selection draft. Hiding a field preserves its value. Viewers see the configured summary read-only. Chosen checklist answers reuse `Value` for display and `AnswerControl` in the edit dialog. The summary and chooser retain the established white, neutral, and teal treatments.
+
 ### Checklist management
 
-Owners and editors can open Edit checklist from the collection menu. Preferences includes a checklist panel with help text and an Edit checklist link for owners/editors or a view-only Checklist link for viewers. The checklist header names the active collection. The existing editor already supports adding, editing, reordering, archiving, and restoring checks while keeping apartment answers; this extension makes that editor easier to reach. After a successful save, the list follows the saved check's section and archive state. New checks append after all criteria in their section, including archived criteria. These entry points reuse the shared menu, link, and panel treatments.
+Owners and editors can open Edit checklist from the collection menu. Preferences includes a checklist panel with help text and an Edit checklist link for owners/editors or a view-only Checklist link for viewers. The sidebar or phone top bar names the active collection. The existing editor already supports adding, editing, reordering, archiving, and restoring checks while keeping apartment answers; this extension makes that editor easier to reach. After a successful save, the list follows the saved check's section and archive state. New checks append after all criteria in their section, including archived criteria. These entry points reuse the shared menu, link, and panel treatments.
 
 ### Checklist answers and evidence
 
@@ -311,9 +317,9 @@ Each item keeps its criterion, answer, supporting fields, evidence disclosure, a
 
 Keep the displayed answer, evidence source, verification state, and personal suitability distinct. Unchecked and not-applicable answers remain explicit. Cost records use type-aware summaries: a full exemption includes its target and period rather than being labeled as an unknown amount.
 
-Checklist completion uses persistent icon-and-text status badges at every width, a teal surface and outline for answered items, and a neutral inset for not-applicable items. Section navigation and the mobile selector include answered/applicable counts; the section heading keeps its count on phones. Evidence-only notes do not mark an item answered.
+Checklist completion uses persistent icon-and-text status badges at every width, a teal outline for answered items, and a neutral inset for not-applicable items. Section navigation and the mobile selector include answered/applicable counts; the section heading keeps its count on phones. Evidence-only notes do not mark an item answered.
 
-Individual data fields inside apartment cards use Filled/Empty markers with a checkmark or open circle, plus teal input styling for filled values. This applies to Overview metadata and editing, checklist answer/support/evidence fields, Costs forms, Travel forms, and external-link dialogs. Markers update immediately, treat zero and No as meaningful values, and treat whitespace-only text as empty. Not-applicable checklist cards retain their own neutral state. Field names remain unchanged for assistive technology; status is exposed as a description. Navigation and filter controls do not carry data-entry completion markers.
+Individual data fields inside apartment cards use Filled/Empty markers shown as a checkmark or open circle (the words are for screen readers), plus teal input styling for filled values. This applies to Overview metadata and editing, checklist answer/support/evidence fields, Costs forms, Travel forms, and external-link dialogs. Markers update immediately, treat zero and No as meaningful values, and treat whitespace-only text as empty. Not-applicable checklist cards retain their own neutral state. Field names remain unchanged for assistive technology; status is exposed as a description. Navigation and filter controls do not carry data-entry completion markers.
 
 Sections D and E use a simpler entry form: the same three suitability choices,
 visible notes, and characteristic fields only (orientation, burner count,
@@ -330,7 +336,7 @@ Monthly housing is the derived rent plus management fee, with unknown inputs kep
 
 ### Apartment criteria search and Travel placement
 
-The apartment-wide Search criteria field sits to the right of Archive beneath Prepare for viewing. It uses the existing labelled input, muted placeholder, focus treatment, and teal/neutral roles; its flexible desktop width is capped at 460px. At 700px and below it occupies a full-width row. The clear action is 44px square. Escape or Clear restores the current tab; changing tabs clears the search.
+The apartment-wide Search criteria field sits to the right of the More actions menu beneath Prepare for viewing. It uses the existing labelled input, muted placeholder, focus treatment, and teal/neutral roles; its flexible desktop width is capped at 460px. At 700px and below it occupies a full-width row. The clear action is 44px square. Escape or Clear restores the current tab; changing tabs clears the search.
 
 Results group viewing, cost, and travel criteria with section and person context, reusing the full answer control and manual suitability rather than a separate editing form. Matching ignores case and accents, including Vietnamese đ, and covers criterion codes, labels, guidance, supporting field labels, and journey names, people, origins, and destinations. Optional cost, payment, and adjustment records use flat text links into Costs. A matching journey criterion without an active journey offers the existing Add journey action.
 
@@ -361,6 +367,16 @@ The persistent top bar distinguishes saved, local draft, synchronization, and re
 - **Don't** replace flat records with nested cards or add shadows to ordinary content panels.
 - **Don't** treat the scoped finish verdicts as whole-product or cloud-release certification.
 
+## December 2026 cleanup
+
+- No text is smaller than 12px. Page descriptions, eyebrow labels, and repeated
+  facts are removed; secondary help is a tooltip or screen-reader text.
+- Each apartment is one compact row on desktop, and the whole row opens it.
+  Below 1420px the state controls move under the name.
+- On phones, comparison values line up in two columns under the pair selector.
+- Date fields drop their native iOS appearance, because iOS otherwise sizes them
+  past the edge of the dialog. The native picker still opens.
+- Deleting a collection requires typing its name in the dialog.
 
 ## October 2026 UX audit
 
@@ -381,6 +397,16 @@ summaries, comparison, history, conflict resolution, and PDF exports. Existing
 answers without a saved loft fact remain compatible; not-applicable answers
 disable the checkbox. The control uses the existing native checkbox and label
 with a 44px target and EN/JA/VI text.
+
+## Comparison status filter
+
+The comparison screen has a labelled status selector above its property picker.
+It uses the same decision options and SelectField as the shortlist, with a
+260px maximum width that fits narrow screens. Filtering narrows the picker,
+comparison columns, mobile pair, and exported reports while retaining the
+underlying selection. Fewer than two matching selections show guidance and an
+All statuses action; the selector remains available. The filter uses URL state
+for reload and browser history, with EN/JA/VI labels and existing theme tokens.
 
 ## Property ordering
 

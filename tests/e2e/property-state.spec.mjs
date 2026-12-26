@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import messages from "../../data/messages.json" with { type: "json" };
+import { moreAction } from "./more-actions.mjs";
 
 const baseURL = "http://127.0.0.1:3001";
 let createdProperty;
@@ -37,7 +38,7 @@ const states = (scope) => scope.locator(".apartment-state");
 const saved = (page) =>
   expect(page.locator(".save-status")).toHaveText("Saved");
 async function archive(page, scope) {
-  await scope.getByRole("button", { name: "Archive", exact: true }).click();
+  await moreAction(scope, "archive");
   const dialog = page.getByRole("dialog", { name: "Archive apartment?" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Archive", exact: true }).click();
@@ -148,9 +149,7 @@ test("property address, map, decisions and viewing persist from creation through
     await page.screenshot({
       path: testInfo.outputPath(`list-map-${width}.png`),
     });
-    await rowStates
-      .getByRole("button", { name: "Archive", exact: true })
-      .click();
+    await moreAction(rowStates, "archive");
     const confirmation = page.getByRole("dialog", {
       name: "Archive apartment?",
     });
@@ -179,7 +178,7 @@ test("property address, map, decisions and viewing persist from creation through
     unchanged.apartments.find((a) => a.id === createdProperty.apartment)
       .archived,
   ).toBe(false);
-  await rowStates.getByRole("button", { name: "Archive", exact: true }).click();
+  await moreAction(rowStates, "archive");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(row).toBeVisible();
@@ -210,7 +209,7 @@ test("property address, map, decisions and viewing persist from creation through
     page.getByRole("link", { name: "Google Maps URL", exact: true }),
   ).toHaveAttribute("href", mapUrl);
   await page.getByRole("tab", { name: "Costs", exact: true }).click();
-  await page.getByRole("button", { name: "Edit address", exact: true }).click();
+  await moreAction(page, "editAddress");
   const edit = page.getByRole("dialog");
   await expect(edit.getByLabel("Address", { exact: true })).toHaveValue(
     address,
@@ -251,13 +250,13 @@ test("property address, map, decisions and viewing persist from creation through
     detail.getByRole("combobox", { name: "Status", exact: true }),
   ).toHaveText("Disqualified");
   // A canceled draft leaves the saved location intact.
-  await page.getByRole("button", { name: "Edit address", exact: true }).click();
+  await moreAction(page, "editAddress");
   await edit.getByLabel("Address", { exact: true }).fill("Canceled address");
   await edit.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.locator(".page-description")).toHaveText(`${address} 402`);
   // Clearing either optional field also persists through the offline queue.
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Edit address", exact: true }).click();
+  await moreAction(page, "editAddress");
   await edit.getByLabel("Address", { exact: true }).fill("");
   await edit.getByLabel("Google Maps URL", { exact: true }).fill("");
   await edit.getByRole("button", { name: "Save changes", exact: true }).click();
@@ -272,7 +271,7 @@ test("property address, map, decisions and viewing persist from creation through
   await context.setOffline(false);
   await saved(page);
   await page.reload();
-  await page.getByRole("button", { name: "Edit address", exact: true }).click();
+  await moreAction(page, "editAddress");
   await expect(edit.getByLabel("Address", { exact: true })).toHaveValue("");
   await expect(edit.getByLabel("Google Maps URL", { exact: true })).toHaveValue(
     "",
@@ -353,7 +352,7 @@ test("property state controls respect viewers and reflow across supported widths
     ).toBeDisabled();
     await expect(controls.getByRole("button")).toHaveCount(0);
     await expect(
-      page.getByRole("button", { name: "Edit address", exact: true }),
+      page.getByRole("button", { name: "More actions", exact: true }),
     ).toHaveCount(0);
   }
   await login(context, "editor");
@@ -393,17 +392,12 @@ test("property state controls respect viewers and reflow across supported widths
           ).toBeEnabled();
           await expect(
             controls.getByRole("button", {
-              name: messages.archive[locale],
+              name: messages.moreActions[locale],
               exact: true,
             }),
           ).toBeVisible();
           if (surface === "detail") {
-            await page
-              .getByRole("button", {
-                name: messages.editAddress[locale],
-                exact: true,
-              })
-              .click();
+            await moreAction(page, "editAddress", locale);
             const dialog = page.getByRole("dialog");
             await expect(
               dialog.getByLabel(messages.address[locale], { exact: true }),
@@ -412,12 +406,7 @@ test("property state controls respect viewers and reflow across supported widths
               dialog.getByLabel(messages.mapUrl[locale], { exact: true }),
             ).toBeVisible();
           } else {
-            await controls
-              .getByRole("button", {
-                name: messages.archive[locale],
-                exact: true,
-              })
-              .click();
+            await moreAction(controls, "archive", locale);
             const dialog = page.getByRole("dialog", {
               name: messages.archiveApartmentTitle[locale],
               exact: true,

@@ -24,7 +24,6 @@ import {
 import { HouseContext, PageTitle } from "./context";
 import {
   Button,
-  IconButton,
   Field,
   Dialog,
   Menu,
@@ -377,7 +376,8 @@ export default function Workspace() {
         ...refs,
       }),
     });
-    await refreshRemote();
+    // A deleted collection can no longer be loaded; the caller leaves the page.
+    if (type !== "collection.delete") await refreshRemote();
     return result;
   };
   const answer = async (apt, criterion, payload, scenarioId = null) => {
@@ -599,6 +599,9 @@ export default function Workspace() {
           : busy
             ? "checkingUpdates"
             : "saved";
+  // Anything other than routine saving must stay readable on a phone.
+  const needsAttention =
+    !online || ["retryNeeded", "conflict", "localSaved"].includes(status);
   const ctx = {
     locale,
     session,
@@ -632,6 +635,11 @@ export default function Workspace() {
       ["preferences", SlidersHorizontal],
       ["members", Users],
     ];
+  const openNewCollection = () => {
+    setName("");
+    setError(null);
+    setModal("collection");
+  };
   const collectionMenuItems = [
     {
       label: t(locale, "collections"),
@@ -663,7 +671,7 @@ export default function Workspace() {
     {
       label: t(locale, "newCollection"),
       opensDialog: true,
-      onClick: () => setModal("collection"),
+      onClick: openNewCollection,
     },
   ];
   return (
@@ -682,7 +690,6 @@ export default function Workspace() {
             label={t(locale, "collection")}
             trigger={
               <div>
-                <span className="eyebrow">{t(locale, "collection")}</span>
                 <strong>
                   {activeCollection?.name || t(locale, "collection")}
                 </strong>
@@ -734,10 +741,12 @@ export default function Workspace() {
         <div className="workspace">
           <div className="workspace-bar">
             <RouteLink
-              className="desktop-collection-name collection-home-link"
-              patch={collectionPatch(cid, cid ? "apartments" : "collections")}
+              className="mobile-brand"
+              patch={collectionPatch(null, "collections")}
+              aria-label={t(locale, "app")}
+              aria-current={page === "collections" ? "page" : undefined}
             >
-              {activeCollection?.name || t(locale, "app")}
+              <HouseLine size={24} weight="duotone" aria-hidden="true" />
             </RouteLink>
             <div className="mobile-tools">
               <RouteLink
@@ -748,19 +757,14 @@ export default function Workspace() {
               </RouteLink>
               <Menu
                 label={t(locale, "collection")}
-                trigger={<SquaresFour size={18} aria-hidden="true" />}
+                trigger={null}
                 items={collectionMenuItems}
               />
             </div>
-            <RouteLink
-              className="mobile-brand"
-              patch={collectionPatch(null, "collections")}
-              aria-current={page === "collections" ? "page" : undefined}
+            <div
+              className={`save-status${needsAttention ? " needs-attention" : ""}`}
+              role="status"
             >
-              <HouseLine size={18} aria-hidden="true" />
-              {t(locale, "app")}
-            </RouteLink>
-            <div className="save-status" role="status">
               {online ? <CloudCheck size={17} /> : <CloudSlash size={17} />}
               <span>
                 {t(
@@ -778,7 +782,7 @@ export default function Workspace() {
                 )}
               {failed.length > 0 && (
                 <button onClick={() => setModal("conflicts")}>
-                  {failed.length} · {t(locale, "retryNeeded")}
+                  {t(locale, "retryNeeded")} ({failed.length})
                 </button>
               )}
             </div>
@@ -804,21 +808,6 @@ export default function Workspace() {
                   onClick: () => setLanguage(l),
                 }))}
               />
-              <IconButton
-                label={t(
-                  locale,
-                  resolvedTheme === "dark" ? "switchToLight" : "switchToDark",
-                )}
-                onClick={() =>
-                  setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                }
-              >
-                {resolvedTheme === "dark" ? (
-                  <Sun size={21} aria-hidden="true" />
-                ) : (
-                  <Moon size={21} aria-hidden="true" />
-                )}
-              </IconButton>
               <Menu
                 label={t(locale, "account")}
                 className="profile-menu"
@@ -839,6 +828,22 @@ export default function Workspace() {
                   </>
                 }
                 items={[
+                  {
+                    label: t(
+                      locale,
+                      resolvedTheme === "dark"
+                        ? "switchToLight"
+                        : "switchToDark",
+                    ),
+                    icon:
+                      resolvedTheme === "dark" ? (
+                        <Sun size={18} aria-hidden="true" />
+                      ) : (
+                        <Moon size={18} aria-hidden="true" />
+                      ),
+                    onClick: () =>
+                      setTheme(resolvedTheme === "dark" ? "light" : "dark"),
+                  },
                   ...(session.local
                     ? ["owner", "editor", "viewer", "outsider"].map((v) => ({
                         label: `${t(locale, "local")} · ${t(locale, v)}`,
@@ -862,7 +867,7 @@ export default function Workspace() {
               />
             )}
             <ErrorNotice>
-              {error && (
+              {error && modal !== "collection" && (
                 <>
                   {error}
                   <button
@@ -893,7 +898,7 @@ export default function Workspace() {
             ) : page === "collections" || !cid ? (
               <Collections
                 collectionPatch={collectionPatch}
-                onCreate={() => setModal("collection")}
+                onCreate={openNewCollection}
                 onArchive={async (collection, archived) => {
                   const result = await storage.request(
                     `/api/collections/${collection.id}/mutations`,

@@ -3,11 +3,9 @@ import { useState } from "react";
 import { RouteLink, useRouteState } from "../navigation";
 import {
   Plus,
-  ArrowRight as OpenArrow,
   MagnifyingGlass,
   Buildings,
   ArrowRight,
-  Columns,
   DotsSixVertical,
   MapPin,
 } from "@phosphor-icons/react";
@@ -55,10 +53,7 @@ export default function Apartments() {
   const reorder = usePropertyReorder({ list, snapshot, save, locale });
   return (
     <>
-      <PageTitle
-        title={t(locale, "apartments")}
-        description={t(locale, "welcomeText")}
-      >
+      <PageTitle title={t(locale, "apartments")}>
         {editable && (
           <Button onClick={() => setOpen(true)}>
             <Plus size={18} />
@@ -95,7 +90,7 @@ export default function Apartments() {
         </div>
       )}
       {editable && all.length > 1 && (
-        <p className="property-reorder-help" id="property-reorder-help">
+        <p className="sr-only" id="property-reorder-help">
           {t(locale, "reorderHelp")}
         </p>
       )}
@@ -105,13 +100,20 @@ export default function Apartments() {
       </span>
       {!all.length ? (
         <Empty
-          title={t(locale, "emptyApartments")}
-          description={t(locale, "emptyApartmentsText")}
+          title={t(
+            locale,
+            archived ? "noArchivedApartments" : "emptyApartments",
+          )}
+          description={
+            editable && !archived ? t(locale, "emptyApartmentsText") : null
+          }
         >
-          <Button onClick={() => setOpen(true)} disabled={!editable}>
-            <Plus />
-            {t(locale, "addApartment")}
-          </Button>
+          {editable && !archived && (
+            <Button onClick={() => setOpen(true)}>
+              <Plus size={18} aria-hidden="true" />
+              {t(locale, "addApartment")}
+            </Button>
+          )}
           {archived && (
             <Button variant="secondary" onClick={() => setArchived(false)}>
               {t(locale, "back")}
@@ -130,8 +132,9 @@ export default function Apartments() {
               <span className="count">{list.length}</span>
             </span>
             <span>{t(locale, "monthlyHousing")}</span>
-            <span>{t(locale, "viewing")}</span>
+            <span>{t(locale, "viewingAt")}</span>
             <span>{t(locale, "answered")}</span>
+            <span>{t(locale, "status")}</span>
           </div>
           {reorder.displayed.map((a) => {
             const costs = apartmentCosts(snapshot, a.id);
@@ -177,7 +180,7 @@ export default function Apartments() {
                         decoding="async"
                       />
                     ) : (
-                      <Buildings size={42} weight="thin" />
+                      <Buildings size={28} weight="light" />
                     )}
                   </RouteLink>
                   <div>
@@ -186,20 +189,19 @@ export default function Apartments() {
                       patch={navigationPatch("apartments", a.id)}
                     >
                       {a.name}
-                      <OpenArrow size={17} aria-hidden="true" />
+                      <ArrowRight size={16} aria-hidden="true" />
                     </RouteLink>
                     <p>{a.address || t(locale, "addressMissing")}</p>
                     <div className="property-tags">
-                      <span>{area == null ? "—" : `${area} m²`}</span>
-                      {layoutCriterion && fieldAnswer(snapshot, a.id, "A03") ? (
+                      {area != null && <span>{area} m²</span>}
+                      {layoutCriterion &&
+                      fieldAnswer(snapshot, a.id, "A03")?.value ? (
                         <Value
                           answer={fieldAnswer(snapshot, a.id, "A03")}
                           criterion={layoutCriterion}
                           locale={locale}
                         />
-                      ) : (
-                        <span>—</span>
-                      )}
+                      ) : null}
                       {a.mapUrl && (
                         <a
                           className="text-button property-map-link"
@@ -216,11 +218,6 @@ export default function Apartments() {
                 </div>
                 <div className="property-cost">
                   <small>{t(locale, "monthlyHousing")}</small>
-                  <strong>
-                    {costs.monthly == null
-                      ? t(locale, "costNotEntered")
-                      : money(costs.monthly, locale)}
-                  </strong>
                   {costs.monthly == null ? (
                     <>
                       <small>
@@ -248,15 +245,16 @@ export default function Apartments() {
                       </RouteLink>
                     </>
                   ) : (
-                    <small>{t(locale, "rentPlusManagement")}</small>
+                    <strong title={t(locale, "rentPlusManagement")}>
+                      {money(costs.monthly, locale)}
+                    </strong>
                   )}
                 </div>
                 <div className="property-viewing">
                   {a.viewingAt ? (
-                    <>
-                      <span>{dateLabel(a.viewingAt, locale, true)}</span>
-                      <small>Asia/Tokyo</small>
-                    </>
+                    <span title="Asia/Tokyo">
+                      {dateLabel(a.viewingAt, locale, true)}
+                    </span>
                   ) : (
                     <span className="muted">
                       {t(locale, "viewingNotScheduled")}
@@ -266,13 +264,16 @@ export default function Apartments() {
                 <div className="property-progress">
                   <strong>
                     {c.answered}
-                    <span> / {c.total}</span>
+                    <span>/{c.total}</span>
                   </strong>
-                  <small>
-                    {c.requirements > 0
-                      ? `${c.requirements} ${t(locale, "requirements")}`
-                      : t(locale, "answered")}
+                  <small className="property-progress-label">
+                    {t(locale, "answered")}
                   </small>
+                  {c.requirements > 0 && (
+                    <small>
+                      {c.requirements} {t(locale, "requirements")}
+                    </small>
+                  )}
                 </div>
                 <ApartmentStateControls apartment={a}>
                   {editable && all.length > 1 && (
@@ -280,10 +281,11 @@ export default function Apartments() {
                       type="button"
                       className="property-reorder-handle"
                       aria-label={`${t(locale, "reorderProperty")}: ${a.name}`}
+                      title={t(locale, "reorderHelp")}
                       {...reorder.bind(a.id)}
                     >
                       <DotsSixVertical size={20} aria-hidden="true" />
-                      {t(locale, "reorder")}
+                      <span className="sr-only">{t(locale, "reorder")}</span>
                     </button>
                   )}
                 </ApartmentStateControls>
@@ -308,14 +310,13 @@ export default function Apartments() {
       )}
       {selected.length > 0 && (
         <div className="compare-tray">
-          <Columns size={22} aria-hidden="true" />
           <span>
-            {selected.length} / 4 · {t(locale, "selectedCount")}
+            {t(locale, "selectedCount")} {selected.length}/4
           </span>
+          {selected.length < 2 && <small>{t(locale, "selectOneMore")}</small>}
           <button className="text-button" onClick={clearCompare}>
             {t(locale, "clearSelection")}
           </button>
-          {selected.length < 2 && <small>{t(locale, "selectOneMore")}</small>}
           <Button
             disabled={selected.length < 2}
             onClick={() => navigate("compare")}

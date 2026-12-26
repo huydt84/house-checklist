@@ -11,6 +11,7 @@ import {
   HouseLine,
   CheckCircle,
   Circle,
+  DotsThree,
 } from "@phosphor-icons/react";
 import { t } from "../lib/i18n.mjs";
 import { meaningful } from "../lib/domain.mjs";
@@ -43,7 +44,9 @@ export function FieldStatus({ value, locale, ...props }) {
       ) : (
         <Circle size={14} aria-hidden="true" />
       )}
-      {t(locale, present ? "fieldFilled" : "fieldEmpty")}
+      <span className="sr-only">
+        {t(locale, present ? "fieldFilled" : "fieldEmpty")}
+      </span>
     </span>
   );
 }
@@ -113,6 +116,11 @@ export function Field({
         <input
           id={id}
           type={type}
+          inputMode={type === "number" ? "decimal" : undefined}
+          // Scrolling over a focused number input must not change the amount.
+          onWheel={
+            type === "number" ? (e) => e.currentTarget.blur() : undefined
+          }
           value={value ?? ""}
           onChange={(e) =>
             onChange(
@@ -308,14 +316,32 @@ export function Dialog({
     </DialogPrimitive.Root>
   );
 }
-export function Menu({ label, trigger, items, className = "", heading }) {
+export function MoreMenu({ label, items }) {
+  return (
+    <Menu
+      label={label}
+      className="more-menu"
+      caret={false}
+      trigger={<DotsThree size={24} weight="bold" aria-hidden="true" />}
+      items={items}
+    />
+  );
+}
+export function Menu({
+  label,
+  trigger,
+  items,
+  className = "",
+  heading,
+  caret = true,
+}) {
   const openingDialog = useRef(false);
   return (
     <Dropdown.Root>
       <Dropdown.Trigger asChild>
         <button className={`menu-trigger ${className}`} aria-label={label}>
           {trigger}
-          <CaretDown size={16} />
+          {caret && <CaretDown size={16} aria-hidden="true" />}
         </button>
       </Dropdown.Trigger>
       <Dropdown.Portal>
@@ -348,7 +374,7 @@ export function Menu({ label, trigger, items, className = "", heading }) {
               </Dropdown.Item>
             ) : (
               <Dropdown.Item
-                className="dropdown-item"
+                className={`dropdown-item${item.danger ? " danger" : ""}`}
                 key={i}
                 onSelect={() => {
                   openingDialog.current = Boolean(item.opensDialog);
@@ -373,7 +399,7 @@ export function Empty({ title, description, children, icon }) {
         {icon || <HouseLine size={40} weight="light" />}
       </div>
       <h2>{title}</h2>
-      <p>{description}</p>
+      {description && <p>{description}</p>}
       {children}
     </div>
   );
